@@ -90,6 +90,11 @@
 
                 </a>
 
+                <a href="{{ route('admin.contact-messages.index') }}" @if(request()->routeIs('admin.contact-messages.index')) aria-current="page" @endif>
+                    <i data-lucide="messages-square" aria-hidden="true"></i>
+                    Contact Messages
+                </a>
+
 
                 <a
                     href="{{ route('home') }}"
