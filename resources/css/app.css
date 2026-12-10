@@ -1,0 +1,11 @@
+@import './store/variables.css';
+@import './store/base.css';
+@import './store/header.css';
+@import './store/home.css';
+@import './store/shop.css';
+@import './store/footer.css';
+@import './store/admin.css';
+@import './store/cart.css';
+@import './store/checkout.css';
+@import './store/about.css';
+@import './store/responsive.css';

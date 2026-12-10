@@ -1,0 +1,42 @@
+:root {
+    --green-950: #143322;
+    --green-900: #1d4830;
+    --green-800: #24583a;
+    --green-700: #2f6947;
+    --green-600: #4f772d;
+
+    --sage-500: #90a955;
+    --sage-300: #c8d7ad;
+    --sage-100: #edf3e5;
+
+    --cream: #faf8f2;
+    --cream-dark: #f2eee3;
+    --beige: #e9e0cd;
+
+    --white: #ffffff;
+
+    --ink: #17231b;
+    --muted: #68746d;
+    --border: #e6e5df;
+
+    --shadow-sm:
+        0 8px 25px rgba(20, 51, 34, 0.06);
+
+    --shadow-md:
+        0 18px 50px rgba(20, 51, 34, 0.10);
+
+    --radius-sm: 12px;
+    --radius: 18px;
+    --radius-lg: 28px;
+
+    --container: 1380px;
+
+    --font-body:
+        "DM Sans",
+        sans-serif;
+
+    --font-heading:
+        "DM Serif Display",
+        Georgia,
+        serif;
+}

@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Product extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'category_id',
+        'name',
+        'slug',
+        'sku',
+        'short_description',
+        'description',
+        'price',
+        'sale_price',
+        'stock_quantity',
+        'manage_stock',
+        'featured',
+        'best_seller',
+        'new_arrival',
+        'status',
+        'plant_type',
+        'sunlight',
+        'watering',
+        'difficulty',
+        'pet_friendly',
+        'plant_height',
+        'meta_title',
+        'meta_description',
+    ];
+
+    protected $casts = [
+        'price' => 'decimal:2',
+        'sale_price' => 'decimal:2',
+        'manage_stock' => 'boolean',
+        'featured' => 'boolean',
+        'best_seller' => 'boolean',
+        'new_arrival' => 'boolean',
+        'status' => 'boolean',
+        'pet_friendly' => 'boolean',
+    ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)
+            ->orderBy('sort_order');
+    }
+
+    public function primaryImage(): HasOne
+    {
+        return $this->hasOne(ProductImage::class)
+            ->where('is_primary', true);
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function getCurrentPriceAttribute(): string
+    {
+        return $this->sale_price ?: $this->price;
+    }
+
+    public function getInStockAttribute(): bool
+    {
+        if ($this->variants()->where('status', true)->exists()) {
+
+            return $this
+                ->variants()
+                ->where('status', true)
+                ->where(
+                    'stock_quantity',
+                    '>',
+                    0
+                )
+                ->exists();
+        }
+
+        if (! $this->manage_stock) {
+            return true;
+        }
+
+        return $this->stock_quantity > 0;
+    }
+
+    public function getDisplayImageAttribute(): ?ProductImage
+    {
+        return $this->primaryImage
+            ?? $this->images->first();
+    }
+}
