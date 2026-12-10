@@ -419,15 +419,7 @@ $product->meta_description
                 @enderror
 
 
-                <a
-                    href="#"
-                    class="whatsapp-order">
-
-                    <i data-lucide="message-circle"></i>
-
-                    Ask about this product
-
-                </a>
+                <x-store.whatsapp-enquiry :product-name="$product->name" />
 
 
 

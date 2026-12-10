@@ -40,4 +40,8 @@ return [
         'key_secret' => env('RAZORPAY_KEY_SECRET'),
     ],
 
+    'whatsapp' => [
+        'enquiry_number' => env('WHATSAPP_ENQUIRY_NUMBER', '919418633809'),
+    ],
+
 ];
