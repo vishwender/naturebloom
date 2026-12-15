@@ -1,4 +1,5 @@
-import { createIcons, icons } from 'lucide';
+import { createIcons, Amphora, Apple, ArrowRight, CheckCircle2, ChevronDown, CircleCheck, CircleCheckBig, CircleUserRound, ClipboardList, Clock, Droplets, ExternalLink, Eye, EyeOff, FolderPlus, FolderTree, GripVertical, HandHeart, Headset, HeartHandshake, Image, IndianRupee, LayoutDashboard, Leaf, Lock, LogOut, Mail, MapPin, Menu, MessageCircle, MessagesSquare, Package, PawPrint, Pencil, Phone, Plus, Ruler, Save, Search, ShieldCheck, ShoppingBag, ShoppingCart, Shovel, Sprout, Star, Store, Sun, Trash2, Trees, TriangleAlert, Truck, UserRound } from 'lucide';
+const icons = { Amphora, Apple, ArrowRight, CheckCircle2, ChevronDown, CircleCheck, CircleCheckBig, CircleUserRound, ClipboardList, Clock, Droplets, ExternalLink, Eye, EyeOff, FolderPlus, FolderTree, GripVertical, HandHeart, Headset, HeartHandshake, Image, IndianRupee, LayoutDashboard, Leaf, Lock, LogOut, Mail, MapPin, Menu, MessageCircle, MessagesSquare, Package, PawPrint, Pencil, Phone, Plus, Ruler, Save, Search, ShieldCheck, ShoppingBag, ShoppingCart, Shovel, Sprout, Star, Store, Sun, Trash2, Trees, TriangleAlert, Truck, UserRound };
 
 createIcons({
     icons,
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.mobile-menu-button');
 
     const mobileNav =
-        document.querySelector('.mobile-nav');
+        document.querySelector('.nb-nav');
 
 
     if (menuButton && mobileNav) {
@@ -531,3 +532,98 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
+
+const checkout = document.querySelector('[data-checkout]');
+if (checkout) {
+    const refreshCheckout = () => {
+        const pickup = checkout.elements.delivery_method.value === 'pickup';
+        const chat = checkout.elements.payment_method.value === 'whatsapp';
+        checkout.target = chat ? '_blank' : '_self';
+        checkout.querySelector('[data-address]').hidden = pickup;
+        checkout.querySelectorAll('[data-address] input').forEach(input => {
+            input.disabled = pickup;
+            input.required = !pickup && input.name !== 'address_line2';
+        });
+        checkout.querySelector('[data-disclosure]').hidden = !chat;
+        checkout.querySelector('[data-cost]').hidden = chat || pickup;
+        checkout.querySelector('button[type=submit]').textContent = chat ? 'Send Order on WhatsApp' : 'Place order';
+    };
+    checkout.addEventListener('change', refreshCheckout);
+    refreshCheckout();
+}
+document.addEventListener('click', event => {
+    document.querySelectorAll('.nb-nav details[open]').forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+    });
+});
+const filter = document.querySelector('.nb-filter');
+if (filter && matchMedia('(max-width:720px)').matches) filter.open = false;
+const buy = document.querySelector('.product-detail-content [data-buy]');
+if (buy) {
+    const url = new URL(buy.href);
+    const message = url.searchParams.get('text');
+    buy.addEventListener('click', () => {
+        const option = document.querySelector('[name=variant_id]:checked')?.dataset.name || '';
+        const count = document.querySelector('.product-cart-form [name=quantity]').value;
+        url.searchParams.set('text', message + ' ' + option + ' × ' + count);
+        buy.href = url;
+    });
+}
+const photos = [...document.querySelectorAll('[data-zoom]')];
+function showPhoto(index) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'nb-lightbox';
+    const image = (photos[index].querySelector('img') || photos[index]).cloneNode();
+    image.removeAttribute('id');
+    image.removeAttribute('role');
+    dialog.append(image);
+    const close = document.createElement('button');
+    close.textContent = 'Close';
+    close.onclick = () => dialog.close();
+    dialog.append(close);
+    if (photos.length > 1) {
+        const next = document.createElement('button');
+        next.textContent = 'Next →';
+        next.onclick = () => {
+            index = (index + 1) % photos.length;
+            const photo = photos[index].querySelector('img');
+            image.src = photo.src;
+            image.alt = photo.alt;
+        };
+        dialog.append(next);
+    }
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+}
+photos.forEach((photo, index) => {
+    photo.onclick = () => showPhoto(index);
+    if (photo.tagName === 'IMG') photo.onkeydown = event => {
+        if (event.key === 'Enter') showPhoto(index);
+    };
+});
+document.querySelector('[data-gallery]')?.addEventListener('click', () => showPhoto(0));
+const lines = document.querySelector('[data-lines]');
+if (lines) {
+    let index = Number(lines.dataset.index);
+    document.querySelector('[data-add]').onclick = () => {
+        const line = lines.firstElementChild.cloneNode(true);
+        line.querySelector('select').name = 'items[' + index + '][product]';
+        line.querySelector('select').selectedIndex = 0;
+        line.querySelector('input').name = 'items[' + index++ + '][quantity]';
+        line.querySelector('input').value = 1;
+        lines.append(line);
+    };
+    lines.onclick = event => {
+        if (event.target.matches('[data-remove]') && lines.children.length > 1) event.target.closest('.nb-line').remove();
+    };
+}
+function refreshVariant() {
+    const selected = document.querySelector('.product-cart-form [name=variant_id]:checked');
+    if (!selected) return;
+    const price = document.querySelector('.product-detail-price');
+    price.querySelector('strong').textContent = '₹' + Number(selected.dataset.price).toLocaleString('en-IN');
+    price.querySelector('span')?.remove();
+}
+document.querySelectorAll('.product-cart-form [name=variant_id]').forEach(input => input.addEventListener('change', refreshVariant));
+refreshVariant();

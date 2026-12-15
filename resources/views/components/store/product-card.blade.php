@@ -1,109 +1,20 @@
-@props([
-'product'
-])
-
-<article class="product-card">
-
-    <a
-        href="{{ route('products.show', $product) }}"
-        class="product-image">
-
-        @if($product->new_arrival)
-
-        <span class="product-badge">
-            New
-        </span>
-
-        @endif
-
-
-        @if($product->primaryImage)
-
-        <img
-            src="{{ asset('storage/' . $product->primaryImage->image) }}"
-            alt="{{ $product->name }}"
-            loading="lazy">
-
-        @else
-
-        <div class="image-placeholder">
-
-            <i data-lucide="leaf"></i>
-
-        </div>
-
-        @endif
-
-    </a>
-
-
-    <button
-        type="button"
-        class="wishlist-button"
-        aria-label="Add {{ $product->name }} to wishlist">
-
-        <i data-lucide="heart"></i>
-
-    </button>
-
-
-    <div class="product-info">
-
-        @if($product->category)
-
-        <a
-            href="{{ route('shop.category', $product->category) }}"
-            class="product-category">
-
-            {{ $product->category->name }}
-
-        </a>
-
-        @endif
-
-
-        <h3>
-
-            <a href="{{ route('products.show', $product) }}">
-
-                {{ $product->name }}
-
-            </a>
-
-        </h3>
-
-
-        <div class="product-bottom">
-
-            @if($product->sale_price)
-
-            <strong>
-                ₹{{ number_format((float) $product->sale_price) }}
-            </strong>
-
-            <span class="old-price">
-                ₹{{ number_format((float) $product->price) }}
-            </span>
-
-            @else
-
-            <strong>
-                ₹{{ number_format((float) $product->price) }}
-            </strong>
-
-            @endif
-
-        </div>
-
-
-        <a
-            href="{{ route('products.show', $product) }}"
-            class="btn btn-primary add-cart-button">
-
-            View Product
-
-        </a>
-
-    </div>
-
+@props(['product'])
+@php($link = route('products.show',$product->slug))
+<article class="nb-card">
+<a href="{{ $link }}">
+@if($product->display_image)<img src="{{ asset('storage/'.$product->display_image->image) }}" loading="lazy" alt="{{ $product->name }}">
+@else<x-store.plant-illustration :slug="$product->slug" :name="$product->name"/>@endif
+<h3>{{ $product->name }}</h3></a>
+@if($product->enquiry_only)
+<small>Price on request</small>
+@else
+<div>₹{{ number_format($product->current_price, fmod((float)$product->current_price,1) ? 2 : 0) }}
+@if($product->sale_price !== null)<del>₹{{ $product->price }}</del>@endif</div>
+<small>{{ $product->in_stock ? '● In Stock' : 'Out of stock' }}</small>
+@endif
+<form method="post" action="{{ route('cart.store') }}">@csrf
+<input type="hidden" name="product_id" value="{{ $product->id }}"><input type="hidden" name="quantity" value="1">
+@if($product->variants->isNotEmpty())<a class="nb-btn" href="{{ $link }}">Choose option</a>
+@else<button class="nb-btn" @disabled(!$product->enquiry_only && !$product->in_stock)><i data-lucide="shopping-cart"></i>Add to Cart</button>@endif
+<a class="nb-btn outline" aria-label="Enquire about {{ $product->name }}" target="_blank" rel="noopener noreferrer" href="{{ \App\Support\WhatsApp::chat('Hello Nature Bloom! I would like to enquire about '.$product->name.' '.$link) }}"><x-store.chat-icon/></a></form>
 </article>

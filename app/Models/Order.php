@@ -5,13 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'public_token',
+        'source', 'delivery_method', 'submission_id', 'public_token',
         'user_id',
         'order_number',
 
@@ -53,6 +54,11 @@ class Order extends Model
         'payment_expires_at' => 'datetime',
         'stock_restored_at' => 'datetime',
     ];
+
+    public function recordEvent(string $event): void
+    {
+        DB::table('order_histories')->insert(['order_id' => $this->id, 'event' => $event, 'user_id' => auth()->id(), 'created_at' => now()]);
+    }
 
     public function items(): HasMany
     {

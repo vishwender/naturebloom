@@ -82,6 +82,7 @@
 
                 </a>
 
+                <a href="{{ route('admin.storefront.edit') }}"><i data-lucide="store"></i>Storefront</a>
                 <a href="{{ route('admin.orders.index') }}">
 
                     <i data-lucide="shopping-cart"></i>
@@ -154,6 +155,7 @@
 
             <div class="admin-content">
 
+                @foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
                 @if(session('success'))
 
                 <div class="admin-alert">

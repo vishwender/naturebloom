@@ -15,7 +15,7 @@ class ProductController extends Controller
 
         $product->load([
             'category',
-            'images',
+            'images', 'primaryImage',
             'variants' => function ($query) {
                 $query
                     ->where('status', true)
@@ -23,11 +23,10 @@ class ProductController extends Controller
             },
         ]);
 
-
         $relatedProducts = Product::query()
             ->with([
                 'category',
-                'primaryImage',
+                'primaryImage', 'images', 'variants' => fn ($query) => $query->where('status', true),
             ])
             ->where('status', true)
             ->where(
@@ -43,7 +42,6 @@ class ProductController extends Controller
             ->limit(4)
             ->get();
 
-
         return view(
             'products.show',
             compact(
@@ -58,7 +56,6 @@ class ProductController extends Controller
         Product $product
     ) {
 
-
         $data = $request->validate([
             'images' => [
                 'required',
@@ -71,13 +68,11 @@ class ProductController extends Controller
             ],
         ]);
 
-
         $productImageIds = $product
             ->images()
             ->pluck('id')
-            ->map(fn($id) => (int) $id)
+            ->map(fn ($id) => (int) $id)
             ->all();
-
 
         foreach ($data['images'] as $imageId) {
 
@@ -91,15 +86,13 @@ class ProductController extends Controller
             );
         }
 
-
         DB::transaction(function () use (
             $data,
             $product
         ) {
 
             foreach (
-                $data['images']
-                as $index => $imageId
+                $data['images'] as $index => $imageId
             ) {
 
                 $product
@@ -110,7 +103,6 @@ class ProductController extends Controller
                     ]);
             }
         });
-
 
         return response()->json([
             'success' => true,

@@ -41,7 +41,24 @@ return [
     ],
 
     'whatsapp' => [
-        'enquiry_number' => env('WHATSAPP_ENQUIRY_NUMBER', '919418633809'),
+        'enquiry_number' => env('WHATSAPP_NUMBER', '918091033809'),
+        'catalog' => env('WHATSAPP_CATALOG_URL'),
+    ],
+
+    'nursery' => [
+        'announcement' => 'Locally grown plants',
+        'headline' => 'Bring Nature Home',
+        'address' => 'Vill. Masrerh P.O. Mandal Teh. Dharamshala, Kangra, Himachal Pradesh 176001',
+        'hours' => '9:00 AM – 7:00 PM',
+        'email' => env('NURSERY_EMAIL'),
+        'delivery' => 'Local delivery in Dharamshala',
+        'instagram' => 'https://www.instagram.com/nature_bloom_flower_nursery/',
+        'facebook' => 'https://www.facebook.com/profile.php?id=100064027390836',
+        'youtube' => 'https://www.youtube.com/@naturebloom-fr1zf',
+        'hero' => '/bloom.webp',
+        'seasonal' => '/bloom.webp',
+        'indoor' => '/indoor.webp',
+        'gallery' => [],
     ],
 
 ];

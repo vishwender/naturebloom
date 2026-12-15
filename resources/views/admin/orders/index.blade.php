@@ -15,7 +15,7 @@
         </h2>
 
         <p>
-            Manage customer orders and fulfilment.
+            Manage customer orders and fulfilment. <a class="btn btn-primary" href="{{ route('admin.orders.create') }}">New order</a>
         </p>
 
     </div>
@@ -27,6 +27,9 @@
     method="GET"
     class="admin-order-filters">
 
+    <input class="admin-filter-select" type="date" aria-label="Order date" name="date" value="{{ request('date') }}">
+    <select name="source" aria-label="Source" class="admin-filter-select"><option value="">All sources</option>
+    @foreach(['website','whatsapp','phone','walk-in'] as $source)<option value="{{ $source }}" @selected(request('source')===$source)>{{ ucfirst($source) }}</option>@endforeach</select>
     <div class="admin-search-bar order-search">
 
         <div>
@@ -55,8 +58,8 @@
 
         @foreach([
         'pending' => 'Pending',
-        'confirmed' => 'Confirmed',
-        'processing' => 'Processing',
+        'awaiting_confirmation'=>'Awaiting Confirmation','ready_for_pickup'=>'Ready for Pickup','confirmed'=>'Confirmed',
+        'processing' => 'Preparing Order',
         'out_for_delivery' => 'Out for Delivery',
         'delivered' => 'Delivered',
         'cancelled' => 'Cancelled',
@@ -87,7 +90,7 @@
     </button>
 
 
-    @if(request('q') || request('status'))
+    @if(request('q') || request('status') || request('source') || request('date'))
 
     <a
         href="{{ route('admin.orders.index') }}"
@@ -133,7 +136,7 @@
                     <td>
 
                         <strong>
-                            {{ $order->order_number }}
+                            {{ $order->order_number }} · {{ ucfirst($order->source) }}
                         </strong>
 
                     </td>

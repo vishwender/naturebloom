@@ -3,7 +3,7 @@
 
 @section(
 'title',
-'Order Confirmed | Nature Bloom Flower Nursery'
+'Order Details | Nature Bloom Flower Nursery'
 )
 
 
@@ -34,11 +34,12 @@
 
             <p class="order-success-text">
 
-                Your order has been placed successfully.
-
-                We'll contact you if we need any
-                additional delivery information.
-
+                @if($order->status==='awaiting_confirmation')
+                    Awaiting confirmation. Send your order on WhatsApp so the nursery can confirm availability and charges.
+                    <a class="nb-btn" target="_blank" rel="noopener noreferrer" href="{{ \App\Support\WhatsApp::order($order) }}">Open WhatsApp</a>
+                @else
+                    Order status · {{ ucfirst(str_replace('_',' ',$order->status)) }}
+                @endif
             </p>
 
 
@@ -77,7 +78,7 @@
                     </span>
 
                     <strong>
-                        Cash on Delivery
+                        {{ ['cod'=>'Cash on Delivery','whatsapp'=>'Arrange on WhatsApp','razorpay'=>'Razorpay'][$order->payment_method] ?? 'Manual' }}
                     </strong>
 
                 </div>

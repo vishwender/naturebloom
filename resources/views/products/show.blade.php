@@ -16,6 +16,16 @@ $product->meta_description
 )
 
 
+@push('seo')
+@php
+$schema=['@context'=>'https://schema.org','@type'=>'Product','name'=>$product->name,'description'=>$product->short_description ?: $product->name,'offers'=>['@type'=>'Offer','priceCurrency'=>'INR','price'=>$product->current_price,'url'=>url()->current(),'availability'=>'https://schema.org/'.($product->in_stock?'InStock':'OutOfStock')]];
+if ($product->enquiry_only) {
+    unset($schema['offers']);
+}
+if($product->display_image){ $schema['image']=asset('storage/'.$product->display_image->image); }
+@endphp
+<script type="application/ld+json">{!! Illuminate\Support\Js::encode($schema) !!}</script>
+@endpush
 @section('content')
 
 
@@ -32,7 +42,7 @@ $product->meta_description
                 Home
             </a>
 
-            <span>/</span>
+            <span aria-hidden="true">&gt;</span>
 
             <a href="{{ route('shop.index') }}">
                 Shop
@@ -41,7 +51,7 @@ $product->meta_description
 
             @if($product->category)
 
-            <span>/</span>
+            <span aria-hidden="true">&gt;</span>
 
             <a
                 href="{{ route(
@@ -56,7 +66,7 @@ $product->meta_description
             @endif
 
 
-            <span>/</span>
+            <span aria-hidden="true">&gt;</span>
 
             <span>
                 {{ $product->name }}
@@ -93,7 +103,7 @@ $product->meta_description
                     @if($primaryImage)
 
                     <img
-                        id="mainProductImage"
+                        id="mainProductImage" tabindex="0" role="button" aria-label="Zoom product image" data-zoom
                         src="{{ asset(
                                 'storage/' .
                                 $primaryImage->image
@@ -102,11 +112,7 @@ $product->meta_description
 
                     @else
 
-                    <div class="product-image-placeholder">
-
-                        <i data-lucide="leaf"></i>
-
-                    </div>
+                    <x-store.plant-illustration :slug="$product->slug" :name="$product->name"/>
 
                     @endif
 
@@ -174,6 +180,9 @@ $product->meta_description
                 </h1>
 
 
+                @if($product->enquiry_only)
+                    <p>Enquire for price and availability.</p>
+                @else
                 <div class="product-detail-price">
 
                     @if($product->sale_price)
@@ -227,6 +236,8 @@ $product->meta_description
                 @endif
 
 
+                @endif
+
                 @if($product->short_description)
 
                 <p class="product-short-description">
@@ -239,61 +250,6 @@ $product->meta_description
 
 
 
-                {{-- VARIANTS --}}
-
-                @if($product->variants->count())
-
-                <div class="product-option">
-
-                    <label>
-                        Choose option
-                    </label>
-
-                    <div class="variant-options">
-
-                        @foreach($product->variants as $variant)
-
-                        <label class="variant-option">
-
-                            <input
-                                type="radio"
-                                name="variant"
-                                value="{{ $variant->id }}"
-
-                                @checked($loop->first)>
-
-                            <span>
-
-                                {{ $variant->name }}
-
-                                @if($variant->price)
-
-                                <small>
-
-                                    ₹{{ number_format(
-                                                    (float)
-                                                    $variant->price
-                                                ) }}
-
-                                </small>
-
-                                @endif
-
-                            </span>
-
-                        </label>
-
-                        @endforeach
-
-                    </div>
-
-                </div>
-
-                @endif
-
-
-
-                {{-- QUANTITY + CART --}}
 
                 <div class="product-cart-section">
                     <form method="POST" action="{{ route('cart.store') }}" class="product-cart-form">
@@ -321,7 +277,7 @@ $product->meta_description
                                         type="radio"
                                         name="variant_id"
                                         value="{{ $variant->id }}"
-                                        @checked($loop->first)>
+                                        data-name="{{ $variant->name }}" data-price="{{ $variant->sale_price ?? $variant->price ?? $product->current_price }}" @disabled(!$variant->stock_quantity) @checked($variant->id===$product->variants->firstWhere('stock_quantity','>',0)?->id)>
 
                                     <span>
 
@@ -397,7 +353,7 @@ $product->meta_description
                             <button
                                 type="submit"
                                 class="btn btn-primary product-cart-button"
-                                @disabled(! $product->in_stock)>
+                                @disabled(! $product->enquiry_only && ! $product->in_stock)>
 
                                 <i data-lucide="shopping-bag"></i>
 
@@ -423,7 +379,7 @@ $product->meta_description
 
 
 
-                {{-- TRUST POINTS --}}
+                <p><a href="{{ route('shipping') }}">Delivery information</a> · <a target="_blank" rel="noopener noreferrer" href="{{ \App\Support\WhatsApp::chat('Hello Nature Bloom! I have a question about '.$product->name.' '.url()->current()) }}">Ask about this product</a></p>
 
                 <div class="product-trust">
 
@@ -677,7 +633,7 @@ $product->plant_type
         </div>
 
 
-        <div class="shop-product-grid">
+        <div class="nb-grid">
 
             @foreach($relatedProducts as $relatedProduct)
 

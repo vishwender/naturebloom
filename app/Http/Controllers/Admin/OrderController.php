@@ -4,9 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Support\CreateOrder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class OrderController extends Controller
 {
@@ -16,9 +21,16 @@ class OrderController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
+        $request->validate([
+            'q' => 'nullable|string|max:150',
+            'status' => 'nullable|string|max:40',
+            'date' => 'nullable|date_format:Y-m-d',
+            'source' => 'nullable|in:website,whatsapp,phone,walk-in']);
         $orders = Order::query()
+            ->when($request->filled('source'), fn ($query) => $query->where('source', $request->source))
+            ->when($request->filled('date'), fn ($query) => $query->whereDate('created_at', $request->date))
             ->withCount('items')
             ->when(
                 $request->filled('q'),
@@ -58,8 +70,7 @@ class OrderController extends Controller
             )
             ->when(
                 $request->filled('status'),
-                fn($query) =>
-                $query->where(
+                fn ($query) => $query->where(
                     'status',
                     $request->status
                 )
@@ -68,13 +79,11 @@ class OrderController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-
         return view(
             'admin.orders.index',
             compact('orders')
         );
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -82,20 +91,20 @@ class OrderController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function show(Order $order)
+    public function show(Order $order): View
     {
         $order->load([
             'items.product',
             'items.variant',
         ]);
 
-
         return view(
             'admin.orders.show',
-            compact('order')
+            [
+                'order' => $order,
+                'history' => DB::table('order_histories')->where('order_id', $order->id)->orderByDesc('id')->get()]
         );
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -103,258 +112,116 @@ class OrderController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function updateStatus(
-        Request $request,
-        Order $order
-    ) {
-        $data = $request->validate([
-            'status' => [
-                'required',
-                'in:payment_pending,pending,confirmed,processing,out_for_delivery,delivered,cancelled',
-            ],
-        ]);
-
-
-        $oldStatus = $order->status;
-        $newStatus = $data['status'];
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Nothing changed
-        |--------------------------------------------------------------------------
-        */
-
-        if ($oldStatus === $newStatus) {
-
-            return back()->with(
-                'success',
-                'Order status is already up to date.'
-            );
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | Load items once
-        |--------------------------------------------------------------------------
-        */
-
-        $order->load([
-            'items.product',
-            'items.variant',
-        ]);
-
-
-        DB::transaction(
-            function () use (
-                $order,
-                $oldStatus,
-                $newStatus
-            ) {
-
-                /*
-                |--------------------------------------------------------------------------
-                | Restore stock when cancelling
-                |--------------------------------------------------------------------------
-                */
-
-                if (
-                    $newStatus === 'cancelled'
-                    && $oldStatus !== 'cancelled'
-                ) {
-
-                    foreach ($order->items as $item) {
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Variant stock
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if (
-                            $item->product_variant_id
-                            && $item->variant
-                        ) {
-
-                            $item->variant->increment(
-                                'stock_quantity',
-                                $item->quantity
-                            );
-
-                            continue;
-                        }
-
-
-                        /*
-                        |--------------------------------------------------------------------------
-                        | Base product stock
-                        |--------------------------------------------------------------------------
-                        */
-
-                        if (
-                            $item->product
-                            && $item->product->manage_stock
-                        ) {
-
-                            $item->product->increment(
-                                'stock_quantity',
-                                $item->quantity
-                            );
-                        }
-                    }
-                }
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Re-deduct stock when reopening cancelled order
-                |--------------------------------------------------------------------------
-                */
-
-                if (
-                    $oldStatus === 'cancelled'
-                    && $newStatus !== 'cancelled'
-                ) {
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Check all stock BEFORE changing anything
-                    |--------------------------------------------------------------------------
-                    */
-
-                    foreach ($order->items as $item) {
-
-                        if (
-                            $item->product_variant_id
-                            && $item->variant
-                        ) {
-
-                            if (
-                                $item->variant->stock_quantity
-                                < $item->quantity
-                            ) {
-
-                                throw ValidationException::withMessages([
-                                    'status' =>
-                                    "Not enough stock for {$item->product_name} ({$item->variant_name}).",
-                                ]);
-                            }
-
-                            continue;
-                        }
-
-
-                        if (
-                            $item->product
-                            && $item->product->manage_stock
-                            && $item->product->stock_quantity
-                            < $item->quantity
-                        ) {
-
-                            throw ValidationException::withMessages([
-                                'status' =>
-                                "Not enough stock for {$item->product_name}.",
-                            ]);
-                        }
-                    }
-
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Stock is available — now deduct
-                    |--------------------------------------------------------------------------
-                    */
-
-                    foreach ($order->items as $item) {
-
-                        if (
-                            $item->product_variant_id
-                            && $item->variant
-                        ) {
-
-                            $item->variant->decrement(
-                                'stock_quantity',
-                                $item->quantity
-                            );
-
-                            continue;
-                        }
-
-
-                        if (
-                            $item->product
-                            && $item->product->manage_stock
-                        ) {
-
-                            $item->product->decrement(
-                                'stock_quantity',
-                                $item->quantity
-                            );
-                        }
-                    }
-                }
-
-
-                /*
-                |--------------------------------------------------------------------------
-                | Update order
-                |--------------------------------------------------------------------------
-                */
-
-                $order->update([
-                    'status' => $newStatus,
-                ]);
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $status = $request->validate(['status' => 'required|in:payment_pending,pending,awaiting_confirmation,confirmed,processing,ready_for_pickup,out_for_delivery,delivered,cancelled'])['status'];
+        DB::transaction(function () use ($order, $status): void {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            if ($status === $order->status) {
+                return;
             }
-        );
+            if (($status === 'payment_pending' && $order->payment_method !== 'razorpay') || ($status === 'awaiting_confirmation' && $order->payment_method !== 'whatsapp')) {
+                throw ValidationException::withMessages(['status' => 'This status is unavailable for this order method.']);
+            }
+            $unreserved = ['awaiting_confirmation', 'cancelled'];
+            $release = in_array($status, $unreserved, true);
+            if ($release !== in_array($order->status, $unreserved, true)) {
+                foreach ($order->items as $item) {
+                    $stock = $item->variant_name !== null ? ProductVariant::lockForUpdate()->find($item->product_variant_id) : Product::lockForUpdate()->find($item->product_id);
+                    if (! $stock && ! $release) {
+                        throw ValidationException::withMessages(['status' => 'Product no longer available: '.$item->product_name]);
+                    }
+                    if (! $stock || ($stock instanceof Product && ! $stock->manage_stock)) {
+                        continue;
+                    }
+                    if (! $release && $stock->stock_quantity < $item->quantity) {
+                        throw ValidationException::withMessages(['status' => 'Insufficient stock for '.$item->product_name]);
+                    }
+                    if ($release) {
+                        $stock->increment('stock_quantity', $item->quantity);
+                    } else {
+                        $stock->decrement('stock_quantity', $item->quantity);
+                    }
+                }
+            }
+            $order->update([
+                'status' => $status,
+                'stock_restored_at' => $status === 'cancelled' ? now() : null]);
+            $order->recordEvent('Status: '.$status);
+        }, 3);
 
-
-        return back()->with(
-            'success',
-            'Order status updated successfully.'
-        );
+        return back()->with('success', 'Order status updated successfully.');
     }
 
+    public function updatePaymentStatus(Request $request, Order $order): RedirectResponse
+    {
+        $data = $request->validate(['payment_status' => 'required|in:pending,paid,failed,refunded']);
+        DB::transaction(function () use ($data, $order): void {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            $order->update($data);
+            $order->recordEvent('Payment: '.$data['payment_status']);
+        });
 
-    /*
-    |--------------------------------------------------------------------------
-    | Update Payment Status
-    |--------------------------------------------------------------------------
-    */
+        return back()->with('success', 'Payment status updated successfully.');
+    }
 
-    public function updatePaymentStatus(
-        Request $request,
-        Order $order
-    ) {
+    public function update(Request $request, Order $order): RedirectResponse
+    {
         $data = $request->validate([
-            'payment_status' => [
-                'required',
-                'in:pending,paid,failed,refunded',
-            ],
-        ]);
+            'customer_name' => 'required|string|max:150',
+            'phone' => ['required', 'regex:/^\+?\d{10,13}$/'],
+            'address_line1' => 'required|string|max:500',
+            'customer_note' => 'nullable|string|max:500',
+            'delivery_charge' => 'required|numeric|min:0|max:99999|decimal:0,2']);
+        DB::transaction(function () use ($data, $order): void {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            if ($order->payment_method === 'razorpay' && (float) $data['delivery_charge'] !== (float) $order->delivery_charge) {
+                throw ValidationException::withMessages(['delivery_charge' => 'Cannot change the amount on a Razorpay order.']);
+            }
+            $order->update([...$data,
+                'total' => $order->subtotal + $data['delivery_charge'] - $order->discount]);
+            $order->recordEvent('Details updated. Delivery ₹'.$order->delivery_charge);
+        });
 
+        return back()->with('success', 'Details saved.');
+    }
 
-        if (
-            $order->payment_status
-            === $data['payment_status']
-        ) {
+    public function create(): View
+    {
+        $products = Product::where('status', true)->with(['variants' => fn ($query) => $query->where('status', true)])->orderBy('name')->get();
 
-            return back()->with(
-                'success',
-                'Payment status is already up to date.'
-            );
+        return view('admin.orders.create', compact('products'));
+    }
+
+    public function store(Request $request, CreateOrder $creator): RedirectResponse
+    {
+        $data = $request->validate([
+            'source' => 'required|in:whatsapp,phone,walk-in',
+            'submission_id' => 'required|uuid',
+            'customer_name' => 'required|string|max:150',
+            'phone' => ['required', 'regex:/^\+?\d{10,13}$/'],
+            'delivery_method' => 'required|in:pickup,delivery',
+            'address_line1' => 'nullable|required_if:delivery_method,delivery|string|max:500',
+            'delivery_charge' => 'required|numeric|min:0|max:99999|decimal:0,2',
+            'items' => 'required|array|min:1|max:100',
+            'items.*.product' => ['required', 'distinct', 'regex:/^\d+:\d+$/'],
+            'items.*.quantity' => 'required|integer|min:1|max:999']);
+        $cart = [];
+        foreach ($data['items'] as $line) {
+            [$product,$variant] = explode(':', $line['product']);
+            $cart[] = [
+                'product_id' => (int) $product,
+                'variant_id' => (int) $variant ?: null,
+                'quantity' => (int) $line['quantity']];
         }
+        unset($data['items']);
+        $data['address_line1'] ??= 'Nursery Pickup';
+        $order = $creator->create([...$data,
+            'payment_method' => 'manual',
+            'city' => '',
+            'state' => '',
+            'postal_code' => ''], $cart);
 
-
-        $order->update([
-            'payment_status' =>
-            $data['payment_status'],
-        ]);
-
-
-        return back()->with(
-            'success',
-            'Payment status updated successfully.'
-        );
+        return to_route('admin.orders.show', $order);
     }
 }

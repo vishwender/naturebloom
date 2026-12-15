@@ -1,23 +1,25 @@
 :root {
-    --green-950: #143322;
-    --green-900: #1d4830;
-    --green-800: #24583a;
-    --green-700: #2f6947;
+    --orange: #D98236;
+    --whatsapp: #25D366;
+    --green-950: #103D29;
+    --green-900: #154734;
+    --green-800: #154734;
+    --green-700: #2E7D32;
     --green-600: #4f772d;
 
     --sage-500: #90a955;
     --sage-300: #c8d7ad;
-    --sage-100: #edf3e5;
+    --sage-100: #EAF2E5;
 
-    --cream: #faf8f2;
+    --cream: #F8F5EC;
     --cream-dark: #f2eee3;
     --beige: #e9e0cd;
 
     --white: #ffffff;
 
-    --ink: #17231b;
-    --muted: #68746d;
-    --border: #e6e5df;
+    --ink: #17251C;
+    --muted: #6B756E;
+    --border: #E2E8E0;
 
     --shadow-sm:
         0 8px 25px rgba(20, 51, 34, 0.06);
@@ -32,11 +34,11 @@
     --container: 1380px;
 
     --font-body:
-        "DM Sans",
+        "Inter",
         sans-serif;
 
     --font-heading:
-        "DM Serif Display",
+        "Playfair Display",
         Georgia,
         serif;
 }

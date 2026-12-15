@@ -9,6 +9,9 @@
 
 
 <section class="cart-page">
+    @if(session('last_whatsapp_order'))
+        <p class="container"><a class="section-link" href="{{ route('checkout.success',session('last_whatsapp_order')) }}">Review your last order or reopen WhatsApp</a></p>
+    @endif
 
     <div class="container">
 
@@ -72,11 +75,7 @@
 
                         @else
 
-                        <div class="image-placeholder">
-
-                            <i data-lucide="leaf"></i>
-
-                        </div>
+                        <x-store.plant-illustration  :slug="$item['slug']" :name="$item['name']"/>
 
                         @endif
 
@@ -113,10 +112,7 @@
 
                             <strong class="cart-item-price">
 
-                                ₹{{ number_format(
-                                            $item['price']
-                                        ) }}
-
+                                {{ $item['price'] === null ? 'Price on request' : '₹'.number_format($item['price'], 2) }}
                             </strong>
 
                         </div>
@@ -183,14 +179,9 @@
                     </div>
 
 
-                    <strong class="cart-line-total">
-
-                        ₹{{ number_format(
-                                    $item['price']
-                                    * $item['quantity']
-                                ) }}
-
-                    </strong>
+                    @if($item['price'] !== null)
+                        <strong class="cart-line-total">₹{{ number_format($item['price'] * $item['quantity'], 2) }}</strong>
+                    @endif
 
                 </article>
 
@@ -201,59 +192,23 @@
 
 
             <aside class="cart-summary">
-
-                <h2>
-                    Order Summary
-                </h2>
-
-
+                <h2>Cart Summary</h2>
                 <div class="cart-summary-row">
-
-                    <span>
-                        Subtotal
-                    </span>
-
-                    <strong>
-                        ₹{{ number_format($subtotal) }}
-                    </strong>
-
+                    <span>Items</span>
+                    <strong>{{ collect($cart)->sum('quantity') }}</strong>
                 </div>
-
-
-                <div class="cart-summary-row">
-
-                    <span>
-                        Delivery
-                    </span>
-
-                    <span>
-                        Calculated at checkout
-                    </span>
-
-                </div>
-
-
                 <div class="cart-summary-total">
-
-                    <span>
-                        Total
-                    </span>
-
-                    <strong>
-                        ₹{{ number_format($subtotal) }}
-                    </strong>
-
+                    <span>Subtotal</span>
+                    <strong>{{ $subtotal === null ? 'On request' : '₹'.number_format($subtotal, 2) }}</strong>
                 </div>
-
-
-                <a href="{{ route('checkout.index') }}" class="btn btn-primary cart-checkout-button">
-
-                    Proceed to Checkout
-
-                    <i data-lucide="arrow-right"></i>
-
+                <p>Send your list to the nursery to confirm prices, availability and delivery charges.</p>
+                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary cart-checkout-button">
+                    Send Cart on WhatsApp
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
-
+                @if($subtotal !== null)
+                    <a href="{{ route('checkout.index') }}" class="continue-shopping">Proceed to Checkout</a>
+                @endif
 
                 <a
                     href="{{ route('shop.index') }}"

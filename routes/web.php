@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageCo
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\StorefrontController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
+Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 Route::view('/about', 'about')->name('about');
 Route::view('/terms-and-conditions', 'terms-and-conditions')->name('terms');
 Route::view('/privacy-policy', 'privacy-policy')->name('privacy');
@@ -77,6 +79,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])->name('products.images.primary');
         Route::delete('/products/{product}/images/{image}', [AdminProductController::class, 'deleteImage'])->name('products.images.destroy');
         Route::post('/products/{product}/images/sort', [AdminProductController::class, 'sortImages'])->name('products.images.sort');
+        Route::get('/storefront', [StorefrontController::class, 'edit'])->name('storefront.edit');
+        Route::put('/storefront', [StorefrontController::class, 'update'])->name('storefront.update');
+        Route::get('/orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
+        Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
+        Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/contact-messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
@@ -90,7 +97,7 @@ Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/checkout/success/{token}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::get('/payment/razorpay/{token}', [RazorpayController::class, 'pay'])->name('razorpay.pay');

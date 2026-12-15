@@ -1,0 +1,1 @@
+<svg class="nb-chat" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M2 30l2-7A14 14 0 1 1 9 28z"/><path fill="white" d="M11 8q-5 2 0 10t11 5q3-3 1-4l-4-2-2 2q-4-2-5-5l2-2-2-4z"/></svg>

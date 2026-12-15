@@ -1,0 +1,67 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Product;
+use Database\Seeders\NurseryCatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class NurseryCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
+    {
+        $this->seed(NurseryCatalogSeeder::class);
+        $rose = Product::where('slug', 'rose')->firstOrFail();
+        $rose->update(['price' => 245, 'stock_quantity' => 7]);
+
+        $this->seed(NurseryCatalogSeeder::class);
+        $this->assertDatabaseCount('products', 56);
+        $this->assertDatabaseCount('categories', 7);
+        $this->assertDatabaseHas('products', ['id' => $rose->id, 'price' => 245, 'stock_quantity' => 7]);
+        $this->get(route('shop.category', 'flowering-plants'))->assertOk()->assertSeeText('Daisy');
+    }
+
+    public function test_mixed_cart_can_be_sent_to_the_nursery_for_a_quote(): void
+    {
+        $this->seed(NurseryCatalogSeeder::class);
+        $plant = Product::where('slug', 'thyme')->firstOrFail();
+        $rose = Product::where('slug', 'rose')->firstOrFail();
+        $rose->update(['price' => 245, 'stock_quantity' => 2]);
+
+        $this->get(route('shop.category', 'herbs-medicinal-plants'))->assertOk()->assertSeeText('Add to Cart');
+        $this->get(route('products.show', 'thyme'))->assertOk()->assertSeeText('Add to Cart');
+        foreach ([$plant, $plant, $rose] as $product) {
+            $this->post(route('cart.store'), ['product_id' => $product->id, 'quantity' => 1])
+                ->assertRedirect(route('cart.index'));
+        }
+        $this->patch(route('cart.update', $plant->id.':0'), ['quantity' => 3])->assertSessionHasNoErrors();
+        $this->get(route('cart.index'))->assertOk()
+            ->assertSeeText('Send Cart on WhatsApp')
+            ->assertSee('https://wa.me/'.config('services.whatsapp.enquiry_number').'?text=')
+            ->assertSee(rawurlencode("Thyme × 3\n- Rose × 1"))
+            ->assertSeeText('On request')->assertDontSeeText('₹0')->assertDontSeeText('Proceed to Checkout');
+        $this->get(route('checkout.index'))->assertRedirect(route('cart.index'));
+        $this->post(route('checkout.store'))->assertRedirect(route('cart.index'));
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_category_pagination_keeps_the_selected_sort_order(): void
+    {
+        $this->seed(NurseryCatalogSeeder::class);
+        $url = route('shop.category', 'succulents-cacti').'?sort=name';
+
+        $this->get($url)->assertOk()
+            ->assertSeeText('Showing 1–20 of 24 results')
+            ->assertSee($url.'&page=2')
+            ->assertSee('rel="next"', false);
+
+        $this->get($url.'&page=2')->assertOk()
+            ->assertSeeText('Showing 21–24 of 24 results')
+            ->assertSee($url.'&page=1')
+            ->assertSee('rel="prev"', false)
+            ->assertDontSee('rel="next"', false);
+    }
+}

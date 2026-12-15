@@ -5,155 +5,60 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    public function index(Request $request)
+    public function category(Request $request, Category $category): View
     {
-        $categories = Category::query()
-            ->where('status', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        abort_unless($category->status, 404);
 
-        $products = Product::query()
-            ->with([
-                'category',
-                'primaryImage',
-            ])
-            ->where('status', true)
-
-            /*
-            |--------------------------------------------------------------------------
-            | Search
-            |--------------------------------------------------------------------------
-            */
-
-            ->when(
-                $request->filled('q'),
-                function ($query) use ($request) {
-
-                    $search = trim($request->q);
-
-                    $query->where(function ($query) use ($search) {
-
-                        $query
-                            ->where('name', 'like', "%{$search}%")
-                            ->orWhere('short_description', 'like', "%{$search}%")
-                            ->orWhere('description', 'like', "%{$search}%");
-                    });
-                }
-            )
-
-            /*
-            |--------------------------------------------------------------------------
-            | Category Filter
-            |--------------------------------------------------------------------------
-            */
-
-            ->when(
-                $request->filled('category'),
-                function ($query) use ($request) {
-
-                    $query->whereHas(
-                        'category',
-                        fn($query) =>
-                        $query->where('slug', $request->category)
-                    );
-                }
-            )
-
-            /*
-            |--------------------------------------------------------------------------
-            | Sorting
-            |--------------------------------------------------------------------------
-            */
-
-            ->when(
-                $request->sort === 'price_low',
-                fn($query) => $query->orderBy('price')
-            )
-
-            ->when(
-                $request->sort === 'price_high',
-                fn($query) => $query->orderByDesc('price')
-            )
-
-            ->when(
-                $request->sort === 'name',
-                fn($query) => $query->orderBy('name')
-            )
-
-            ->when(
-                ! $request->filled('sort'),
-                fn($query) => $query->latest()
-            )
-
-            ->paginate(12)
-            ->withQueryString();
-
-        return view(
-            'shop.index',
-            compact(
-                'categories',
-                'products'
-            )
-        );
+        return $this->index($request, $category);
     }
 
+    public function index(Request $request, ?Category $category = null): View
+    {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:150',
+            'category' => 'nullable|string|max:255',
+            'min' => 'nullable|numeric|min:0',
+            'max' => 'nullable|numeric|min:0',
+            'available' => 'nullable|boolean',
+            'sort' => 'nullable|in:price_low,price_high,name,newest']);
+        $categories = Category::where('status', true)->orderBy('sort_order')->get();
+        if ($request->filled('category')) {
+            $category = $categories->firstWhere('slug', $filters['category']);
+            abort_unless($category, 404);
+        }
+        $active = fn ($query) => $query->where('status', true);
+        $products = Product::where('status', true)->with(['images', 'primaryImage',
+            'variants' => $active]);
+        if ($category) {
+            $products->whereIn('category_id', $categories->where('parent_id', $category->id)->pluck('id')->push($category->id));
+        }
+        if ($request->filled('q')) {
+            $term = '%'.trim($filters['q']).'%';
+            $products->where(fn ($query) => $query->where('name', 'like', $term)->orWhere('short_description', 'like', $term)->orWhere('description', 'like', $term));
+        }
+        foreach ([
+            'min' => '>=',
+            'max' => '<='] as $key => $operator) {
+            if (isset($filters[$key])) {
+                $products->whereRaw("coalesce(sale_price,price) $operator cast(? as decimal(12,2))", [$filters[$key]]);
+            }
+        }
+        if ($request->boolean('available')) {
+            $products->where(fn ($query) => $query->whereHas('variants', fn ($variants) => $active($variants)->where('stock_quantity', '>', 0))
+                ->orWhere(fn ($base) => $base->whereDoesntHave('variants', $active)->where(fn ($stock) => $stock->where('manage_stock', false)->orWhere('stock_quantity', '>', 0))));
+        }
+        match ($filters['sort'] ?? 'newest') {
+            'price_low' => $products->orderByRaw('coalesce(sale_price,price) asc'),
+            'price_high' => $products->orderByRaw('coalesce(sale_price,price) desc'),
+            'name' => $products->orderBy('name'),
+            default => $products->latest(),
+        };
+        $products = $products->orderBy('id')->paginate(20)->withQueryString();
 
-    public function category(
-        Category $category,
-        Request $request
-    ) {
-
-        abort_unless(
-            $category->status,
-            404
-        );
-
-        $products = $category
-            ->products()
-            ->with([
-                'category',
-                'primaryImage',
-            ])
-            ->where('status', true)
-
-            ->when(
-                $request->sort === 'price_low',
-                fn($query) =>
-                $query->orderBy('price')
-            )
-
-            ->when(
-                $request->sort === 'price_high',
-                fn($query) =>
-                $query->orderByDesc('price')
-            )
-
-            ->when(
-                $request->sort === 'name',
-                fn($query) =>
-                $query->orderBy('name')
-            )
-
-            ->when(
-                ! $request->filled('sort'),
-                fn($query) =>
-                $query->latest()
-            )
-
-            ->paginate(12)
-            ->withQueryString();
-
-
-        return view(
-            'shop.category',
-            compact(
-                'category',
-                'products'
-            )
-        );
+        return view($category ? 'shop.category' : 'shop.index', compact('category', 'categories', 'products'));
     }
 }

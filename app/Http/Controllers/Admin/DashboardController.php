@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Product;
 use App\Models\Order;
+use App\Models\Product;
 
 class DashboardController extends Controller
 {
@@ -14,20 +14,16 @@ class DashboardController extends Controller
         return view(
             'admin.dashboard',
             [
-                'productsCount' =>
-                Product::count(),
+                'productsCount' => Product::count(),
 
-                'activeProductsCount' =>
-                Product::where(
+                'activeProductsCount' => Product::where(
                     'status',
                     true
                 )->count(),
 
-                'categoriesCount' =>
-                Category::count(),
+                'categoriesCount' => Category::count(),
 
-                'lowStockCount' =>
-                Product::where(
+                'lowStockCount' => Product::where(
                     'manage_stock',
                     true
                 )
@@ -38,14 +34,11 @@ class DashboardController extends Controller
                     )
                     ->count(),
 
-                'ordersCount' =>
-                Order::count(),
+                'ordersCount' => Order::count(),
 
-                'pendingOrdersCount' =>
-                Order::where('status', 'pending')->count(),
+                'pendingOrdersCount' => Order::whereIn('status', ['pending', 'awaiting_confirmation'])->count(),
 
-                'totalRevenue' =>
-                Order::where('status', '!=', 'cancelled')
+                'totalRevenue' => Order::whereNotIn('status', ['cancelled', 'awaiting_confirmation'])
                     ->sum('total'),
             ]
         );

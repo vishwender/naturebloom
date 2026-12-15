@@ -75,8 +75,21 @@ class Product extends Model
         return $this->sale_price ?: $this->price;
     }
 
+    public function getEnquiryOnlyAttribute(): bool
+    {
+        return (float) $this->current_price === 0.0 && $this->variants->isEmpty();
+    }
+
     public function getInStockAttribute(): bool
     {
+        if ($this->relationLoaded('variants')) {
+            $active = $this->variants->where('status', true);
+            if ($active->isNotEmpty()) {
+                return $active->where('stock_quantity', '>', 0)->isNotEmpty();
+            }
+
+            return ! $this->manage_stock || $this->stock_quantity > 0;
+        }
         if ($this->variants()->where('status', true)->exists()) {
 
             return $this

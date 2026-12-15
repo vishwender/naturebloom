@@ -310,6 +310,19 @@
     {{-- RIGHT SIDE --}}
 
     <aside>
+        <div class="admin-card">
+        <strong>{{ ucfirst($order->source) }} · {{ ucfirst($order->delivery_method) }}</strong>
+        @php($digits=preg_replace('/\D/','',$order->phone))
+        <p><a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ strlen($digits)===10?'91'.$digits:$digits }}?text={{ rawurlencode('Hello from Nature Bloom about order '.$order->order_number) }}">Contact on WhatsApp</a>
+        <button type="button" onclick="window.print()">Print summary</button></p>
+        <form class="nb-fields" method="post" action="{{ route('admin.orders.update',$order) }}">@csrf @method('PATCH')
+        @foreach(['customer_name'=>'Customer','phone'=>'Phone','address_line1'=>'Address','customer_note'=>'Notes','delivery_charge'=>'Delivery charge (₹)'] as $key=>$label)
+        <label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,$order->$key) }}"></label>
+        @endforeach
+        <button class="btn btn-primary">Save details</button></form>
+        <h3>Order history</h3><p>Current status · {{ ucwords(str_replace('_',' ',$order->status)) }} · Payment {{ $order->payment_status }}</p>
+        @foreach($history as $event)<p>{{ $event->created_at }} · {{ str_replace('_',' ',$event->event) }}</p>@endforeach
+        </div>
 
 
         <div class="admin-card">
@@ -337,8 +350,8 @@
                         @foreach([
                         'payment_pending' => 'Awaiting Payment',
                         'pending' => 'Pending',
-                        'confirmed' => 'Confirmed',
-                        'processing' => 'Processing',
+                        'awaiting_confirmation'=>'Awaiting Confirmation','ready_for_pickup'=>'Ready for Pickup','confirmed'=>'Confirmed',
+                        'processing' => 'Preparing Order',
                         'out_for_delivery' => 'Out for Delivery',
                         'delivered' => 'Delivered',
                         'cancelled' => 'Cancelled',

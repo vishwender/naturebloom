@@ -49,7 +49,7 @@
                     <x-store.whatsapp-enquiry />
                 </aside>
                 <section id="directions" class="contact-map" aria-labelledby="directions-title">
-                    @php($nurseryAddress = 'Vill. Masrerh P.O. Mandal Teh. Dharamshala, Kangra, Himachal Pradesh 176001')
+                    @php($nurseryAddress = config('services.nursery.address'))
                     <h2 id="directions-title">Visit Our Nursery</h2>
                     <p>{{ $nurseryAddress }}</p>
                     <iframe
@@ -58,7 +58,7 @@
                         loading="lazy"
                         allowfullscreen
                     ></iframe>
-                    <a href="https://www.google.com/maps/place/Nature+Bloom+flower+Nursery/@32.1593513,76.3175955,17z/data=!4m5!3m4!1s0x391b45b3aa5663ff:0xbff79f156bee289c!8m2!3d32.1593513!4d76.3175955" class="section-link">Open in Google Maps →</a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/place/Nature+Bloom+flower+Nursery/@32.1593513,76.3175955,17z/data=!4m5!3m4!1s0x391b45b3aa5663ff:0xbff79f156bee289c!8m2!3d32.1593513!4d76.3175955" class="section-link">Open in Google Maps →</a>
                 </section>
             </div>
         </div>

@@ -1,243 +1,26 @@
 @extends('layouts.store')
-
-
-@section(
-'title',
-'Shop Plants & Gardening Products | Nature Bloom Flower Nursery'
-)
-
-
+@section('title',($category?->name ?? 'Shop Plants').' | Nature Bloom')
+@section('description',$category?->description ?: 'Browse plants and garden essentials at Nature Bloom Flower Nursery in Dharamshala.')
 @section('content')
-
-
-{{-- =====================================================
-    PAGE HEADER
-===================================================== --}}
-
-<section class="shop-hero">
-
-    <div class="container">
-
-        <div class="shop-hero-inner">
-
-            <p class="section-eyebrow">
-                Nature Bloom Flower Nursery
-            </p>
-
-            <h1>
-                Shop Plants & Garden Essentials
-            </h1>
-
-            <p>
-                Discover healthy plants, beautiful planters
-                and everything you need to grow greener spaces.
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-{{-- =====================================================
-    SHOP
-===================================================== --}}
-
-<section class="section shop-section">
-
-    <div class="container">
-
-
-        {{-- SEARCH --}}
-
-        <form
-            method="GET"
-            action="{{ route('shop.index') }}"
-            class="shop-toolbar">
-
-            <div class="shop-search">
-
-                <i data-lucide="search"></i>
-
-                <input
-                    type="search"
-                    name="q"
-                    value="{{ request('q') }}"
-                    placeholder="Search plants, pots, seeds...">
-
-            </div>
-
-
-            <select
-                name="category"
-                class="shop-select"
-                onchange="this.form.submit()">
-
-                <option value="">
-                    All Categories
-                </option>
-
-                @foreach($categories as $category)
-
-                <option
-                    value="{{ $category->slug }}"
-                    @selected(
-                    request('category')===$category->slug
-                    )>
-
-                    {{ $category->name }}
-
-                </option>
-
-                @endforeach
-
-            </select>
-
-
-            <select
-                name="sort"
-                class="shop-select"
-                onchange="this.form.submit()">
-
-                <option value="">
-                    Newest
-                </option>
-
-                <option
-                    value="price_low"
-                    @selected(
-                    request('sort')==='price_low'
-                    )>
-
-                    Price: Low to High
-
-                </option>
-
-                <option
-                    value="price_high"
-                    @selected(
-                    request('sort')==='price_high'
-                    )>
-
-                    Price: High to Low
-
-                </option>
-
-                <option
-                    value="name"
-                    @selected(
-                    request('sort')==='name'
-                    )>
-
-                    Name
-
-                </option>
-
-            </select>
-
-
-            <button
-                type="submit"
-                class="btn btn-primary">
-
-                Search
-
-            </button>
-
-        </form>
-
-
-
-        {{-- RESULTS HEADER --}}
-
-        <div class="shop-results-header">
-
-            <p>
-
-                Showing
-
-                <strong>
-                    {{ $products->total() }}
-                </strong>
-
-                products
-
-            </p>
-
-
-            @if(
-            request('q')
-            || request('category')
-            || request('sort')
-            )
-
-            <a
-                href="{{ route('shop.index') }}"
-                class="clear-filter">
-
-                Clear filters
-
-            </a>
-
-            @endif
-
-        </div>
-
-
-
-        {{-- PRODUCTS --}}
-
-        @if($products->count())
-
-        <div class="shop-product-grid">
-
-            @foreach($products as $product)
-
-            <x-store.product-card
-                :product="$product" />
-
-            @endforeach
-
-        </div>
-
-
-        <div class="shop-pagination">
-
-            {{ $products->links('components.store.pagination') }}
-
-        </div>
-
-        @else
-
-        <div class="empty-shop">
-
-            <i data-lucide="leaf"></i>
-
-            <h2>
-                No products found
-            </h2>
-
-            <p>
-                Try another search or browse all products.
-            </p>
-
-            <a
-                href="{{ route('shop.index') }}"
-                class="btn btn-primary">
-
-                View All Products
-
-            </a>
-
-        </div>
-
-        @endif
-
-    </div>
-
-</section>
-
-
+<div class="nb-wrap nb-list">
+<a href="{{ route('home') }}">Home</a> <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.index') }}">Shop</a>
+@if($category)<span aria-hidden="true">&gt;</span> {{ $category->name }}@endif
+<h1>{{ $category?->name ?? 'Shop Plants' }}</h1>
+<p>{{ $category?->description }}</p>
+<div class="nb-browse">
+<details class="nb-filter" open><summary>Filters &amp; sorting</summary>
+<form action="{{ route('shop.index') }}">
+<label>Search<input type="search" name="q" value="{{ request('q') }}"></label>
+<label>Category<select name="category"><option value="">All categories</option>
+@foreach($categories as $option)<option value="{{ $option->slug }}" @selected($option->id===$category?->id)>{{ $option->name }}</option>@endforeach</select></label>
+<label>Minimum price (₹)<input type="number" min="0" step=".01" name="min" value="{{ request('min') }}"></label>
+<label>Maximum price (₹)<input type="number" min="0" step=".01" name="max" value="{{ request('max') }}"></label>
+<label><input type="checkbox" name="available" value="1" @checked(request('available'))> In stock only</label>
+<label>Sort by<select name="sort">@foreach(['newest'=>'Newest','price_low'=>'Price: low to high','price_high'=>'Price: high to low','name'=>'Name'] as $key=>$label)<option value="{{ $key }}" @selected(request('sort')===$key)>{{ $label }}</option>@endforeach</select></label>
+<button class="nb-btn">Apply filters</button><a href="{{ route('shop.index') }}">Clear all</a>
+</form></details>
+<div><p>{{ $products->total() }} products</p>
+<div class="nb-grid">@forelse($products as $product)<x-store.product-card :product="$product"/>@empty<p>No products found. Try another search.</p>@endforelse</div>
+{{ $products->onEachSide(1)->links('components.store.pagination') }}
+</div></div></div>
 @endsection
