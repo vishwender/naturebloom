@@ -75,6 +75,11 @@ class Product extends Model
         return $this->sale_price ?: $this->price;
     }
 
+    public function getPriceOnRequestAttribute(): bool
+    {
+        return config('services.quote_only') || $this->enquiry_only;
+    }
+
     public function getEnquiryOnlyAttribute(): bool
     {
         return (float) $this->current_price === 0.0 && $this->variants->isEmpty();

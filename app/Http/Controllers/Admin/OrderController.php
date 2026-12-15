@@ -205,6 +205,7 @@ class OrderController extends Controller
             'delivery_charge' => 'required|numeric|min:0|max:99999|decimal:0,2',
             'items' => 'required|array|min:1|max:100',
             'items.*.product' => ['required', 'distinct', 'regex:/^\d+:\d+$/'],
+            'items.*.unit_price' => 'required|numeric|min:0.01|max:99999|decimal:0,2',
             'items.*.quantity' => 'required|integer|min:1|max:999']);
         $cart = [];
         foreach ($data['items'] as $line) {
@@ -212,6 +213,7 @@ class OrderController extends Controller
             $cart[] = [
                 'product_id' => (int) $product,
                 'variant_id' => (int) $variant ?: null,
+                'unit_price' => $line['unit_price'],
                 'quantity' => (int) $line['quantity']];
         }
         unset($data['items']);

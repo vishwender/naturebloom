@@ -201,7 +201,12 @@
                     <span>Subtotal</span>
                     <strong>{{ $subtotal === null ? 'On request' : '₹'.number_format($subtotal, 2) }}</strong>
                 </div>
-                <p>Send your list to the nursery to confirm prices, availability and delivery charges.</p>
+                <a class="section-link" href="{{ route('shipping') }}">Local delivery rates</a>
+                @foreach(config('services.delivery_zones') as $zone)
+                <p>{{ $zone['label'] }} — ₹{{ number_format($zone['charge']) }}</p>
+                @endforeach
+                <p>Nursery pickup is free.</p>
+                <p>Unit prices may vary by quantity. Send your cart to the nursery for a quote and availability confirmation.</p>
                 <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary cart-checkout-button">
                     Send Cart on WhatsApp
                     <i data-lucide="arrow-right" aria-hidden="true"></i>

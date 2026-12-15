@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\NurseryCatalogSeeder;
+use Database\Seeders\StoreCategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -19,7 +21,7 @@ class NurseryCatalogTest extends TestCase
 
         $this->seed(NurseryCatalogSeeder::class);
         $this->assertDatabaseCount('products', 56);
-        $this->assertDatabaseCount('categories', 7);
+        $this->assertDatabaseCount('categories', 8);
         $this->assertDatabaseHas('products', ['id' => $rose->id, 'price' => 245, 'stock_quantity' => 7]);
         $this->get(route('shop.category', 'flowering-plants'))->assertOk()->assertSeeText('Daisy');
     }
@@ -63,5 +65,26 @@ class NurseryCatalogTest extends TestCase
             ->assertSee($url.'&page=1')
             ->assertSee('rel="prev"', false)
             ->assertDontSee('rel="next"', false);
+    }
+
+    public function test_category_merge_keeps_existing_products_and_old_links(): void
+    {
+        $seasonal = Category::factory()->create(['slug' => 'seasonal-flowers']);
+        $landscaping = Category::factory()->create(['slug' => 'landscaping']);
+        $daisy = Product::factory()->for($seasonal)->create();
+        $tree = Product::factory()->for($landscaping)->create();
+
+        $this->seed(StoreCategorySeeder::class);
+        $this->seed(StoreCategorySeeder::class);
+
+        $this->assertSame('flowering-plants', $daisy->refresh()->category->slug);
+        $this->assertSame('outdoor-plants', $tree->refresh()->category->slug);
+        $this->get('/category/seasonal-flowers')->assertRedirect('/category/flowering-plants');
+        $this->get('/category/landscaping')->assertRedirect('/category/outdoor-plants');
+        $this->assertSame(6, Category::where('status', true)->count());
+        $this->get('/')->assertOk()->assertSeeText('Bringing Nature Closer to You')
+            ->assertSeeText('Exotic & Rare Plants')->assertSeeText('Miniature Garden & Pebbles')
+            ->assertSeeText('Succulents & Cactus')->assertSeeText('Indoor & Ornamental Plants')
+            ->assertSeeText('Outdoor & Landscaping Plants')->assertDontSeeText('Seasonal Flowers');
     }
 }

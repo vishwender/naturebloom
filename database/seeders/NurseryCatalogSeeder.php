@@ -12,6 +12,7 @@ class NurseryCatalogSeeder extends Seeder
 {
     private const PLANTS = [
         'Flowering Plants' => [
+            'Daisy', 'Pansy', 'Star Petunia', 'Begonia', 'Gazania', 'Nemesia', 'Dhalia', 'Stock',
             'Lanthan Hibiscus', 'Rose Abaradabra', 'Rose',
         ],
         'Indoor Plants' => [
@@ -33,9 +34,6 @@ class NurseryCatalogSeeder extends Seeder
             'Kalanchoe Tetraphylla', 'Pachyphytum Oviferum', "Aptenia Cordifolia 'Baby Sun Rose'",
             'Aloae Piranha',
         ],
-        'Seasonal Flowers' => [
-            'Daisy', 'Pansy', 'Star Petunia', 'Begonia', 'Gazania', 'Nemesia', 'Dhalia', 'Stock',
-        ],
         'Outdoor Plants' => ['Kale'],
         'Hanging Baskets' => [
             'English Ivy Hanging Baskets', 'Wandering Jew Hanging Basket',
@@ -47,16 +45,14 @@ class NurseryCatalogSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $sortOrder = Category::max('sort_order') ?? 0;
-            $categories = [];
+            $this->call(StoreCategorySeeder::class);
 
             foreach (self::PLANTS as $name => $plants) {
                 $category = Category::firstOrCreate(['slug' => Str::slug($name)], [
                     'name' => $name,
                     'status' => true,
                     'sort_order' => ++$sortOrder,
-                    'parent_id' => $name === 'Seasonal Flowers' ? $categories['Flowering Plants']->id : null,
                 ]);
-                $categories[$name] = $category;
 
                 foreach ($plants as $plant) {
                     Product::firstOrCreate(['slug' => Str::slug($plant)], [

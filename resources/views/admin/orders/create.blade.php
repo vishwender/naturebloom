@@ -24,7 +24,8 @@
 @endforelse
 @endforeach
 </select></label>
-<label>Quantity<input type="number" min="1" name="items[{{ $index }}][quantity]" value="{{ $item['quantity']??1 }}" required></label>
+<label>Quantity<input type="number" min="1" max="999" name="items[{{ $index }}][quantity]" value="{{ $item['quantity']??1 }}" required></label>
+<label>Agreed unit price (₹)<input type="number" step="0.01" min="0.01" max="99999" name="items[{{ $index }}][unit_price]" value="{{ $item['unit_price'] ?? '' }}" required></label>
 <button type="button" data-remove>Remove</button>
 </div>
 @endforeach

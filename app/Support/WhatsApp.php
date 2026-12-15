@@ -14,7 +14,7 @@ class WhatsApp
     /** @param array<string, array{name: string, variant_name: ?string, quantity: int}> $cart */
     public static function cart(array $cart): string
     {
-        $lines = ['Hello Nature Bloom! Please confirm availability and pricing for these items:', ''];
+        $lines = ['Hello Nature Bloom! Please confirm availability and quote your unit prices for these quantities:', ''];
         foreach ($cart as $item) {
             $variant = $item['variant_name'] ? ' ('.$item['variant_name'].')' : '';
             $lines[] = "- {$item['name']}{$variant} × {$item['quantity']}";
@@ -33,6 +33,8 @@ class WhatsApp
             $lines[] = ($index + 1).". {$name} × {$item->quantity} – ₹{$item->total}";
         }
         $lines[] = 'Subtotal: ₹'.$order->subtotal;
+        $lines[] = 'Delivery: ₹'.$order->delivery_charge;
+        $lines[] = 'Total: ₹'.$order->total;
         $lines[] = 'Customer Name: '.$order->customer_name;
         $lines[] = 'Mobile: '.$order->phone;
         $lines[] = 'Delivery Method: '.($order->delivery_method === 'pickup' ? 'Nursery Pickup' : 'Home Delivery');

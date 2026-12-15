@@ -13,6 +13,11 @@ class CartController extends Controller
     {
         $cart = session()->get('cart', []);
 
+        if (config('services.quote_only')) {
+            foreach ($cart as $key => $item) {
+                $cart[$key]['price'] = null;
+            }
+        }
         $subtotal = collect($cart)->containsStrict('price', null)
             ? null
             : collect($cart)->sum(fn (array $item): float => $item['price'] * $item['quantity']);
@@ -92,7 +97,7 @@ class CartController extends Controller
             'name' => $product->name,
             'variant_name' => $variant?->name,
             'slug' => $product->slug,
-            'price' => $product->enquiry_only ? null : (float) $price,
+            'price' => $product->price_on_request ? null : (float) $price,
             'quantity' => $quantity,
             'image' => $product->primaryImage?->image,
         ];

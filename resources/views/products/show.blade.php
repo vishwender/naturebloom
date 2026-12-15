@@ -19,7 +19,7 @@ $product->meta_description
 @push('seo')
 @php
 $schema=['@context'=>'https://schema.org','@type'=>'Product','name'=>$product->name,'description'=>$product->short_description ?: $product->name,'offers'=>['@type'=>'Offer','priceCurrency'=>'INR','price'=>$product->current_price,'url'=>url()->current(),'availability'=>'https://schema.org/'.($product->in_stock?'InStock':'OutOfStock')]];
-if ($product->enquiry_only) {
+if ($product->price_on_request) {
     unset($schema['offers']);
 }
 if($product->display_image){ $schema['image']=asset('storage/'.$product->display_image->image); }
@@ -180,8 +180,8 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                 </h1>
 
 
-                @if($product->enquiry_only)
-                    <p>Enquire for price and availability.</p>
+                @if($product->price_on_request)
+                    <p><strong>Price on request</strong> · The unit price may vary with the quantity you order.</p>
                 @else
                 <div class="product-detail-price">
 
@@ -277,16 +277,13 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                                         type="radio"
                                         name="variant_id"
                                         value="{{ $variant->id }}"
-                                        data-name="{{ $variant->name }}" data-price="{{ $variant->sale_price ?? $variant->price ?? $product->current_price }}" @disabled(!$variant->stock_quantity) @checked($variant->id===$product->variants->firstWhere('stock_quantity','>',0)?->id)>
+                                        data-name="{{ $variant->name }}" @unless($product->price_on_request) data-price="{{ $variant->sale_price ?? $variant->price ?? $product->current_price }}" @endunless @disabled(!$variant->stock_quantity) @checked($variant->id===$product->variants->firstWhere('stock_quantity','>',0)?->id)>
 
                                     <span>
 
                                         {{ $variant->name }}
 
-                                        @if(
-                                        $variant->sale_price
-                                        || $variant->price
-                                        )
+                                        @if(!$product->price_on_request && ($variant->sale_price || $variant->price))
 
                                         <small>
 

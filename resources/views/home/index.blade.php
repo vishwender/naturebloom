@@ -13,7 +13,7 @@ $business = ['@context'=>'https://schema.org','@type'=>'GardenStore','name'=>'Na
 <div class="nb-wrap">
 <strong>Dharamshala’s local plant nursery</strong>
 <h1>{{ $site['headline'] }} <i data-lucide="leaf"></i></h1>
-<p>Discover beautiful plants, seasonal flowers and garden essentials for your home and garden.</p>
+<p>Discover flowering plants, ornamental greenery and garden essentials for your home and garden.</p>
 <div class="nb-actions">
 <a class="nb-btn" href="{{ route('shop.index') }}"><i data-lucide="shopping-cart"></i>Explore Plants →</a>
 <a class="nb-btn outline" target="_blank" rel="noopener noreferrer" href="{{ config('services.whatsapp.catalog') ?: 'https://wa.me/c/'.config('services.whatsapp.enquiry_number') }}"><x-store.chat-icon/> Shop WhatsApp<br>Catalogue</a>
@@ -28,10 +28,10 @@ $business = ['@context'=>'https://schema.org','@type'=>'GardenStore','name'=>'Na
 <div class="nb-wrap nb-home">
 <div class="nb-section"><h2>Shop by Category <i data-lucide="sprout"></i></h2><a href="{{ route('shop.index') }}">View All Categories →</a></div>
 <div class="nb-categories">
-@foreach($categories->reject(fn($category)=>$category->slug==='garden-services')->take(8) as $category)
+@foreach($categories as $category)
 <a href="{{ route('shop.category',$category->slug) }}">
 @if($category->image)<img src="{{ asset('storage/'.$category->image) }}" alt="">
-@elseif(in_array($category->slug,['indoor-plants','flowering-plants','seasonal-flowers']))<img src="{{ asset($category->slug==='indoor-plants'?'indoor.webp':'bloom.webp') }}" alt="">
+@elseif(in_array($category->slug,['indoor-plants','flowering-plants']))<img src="{{ asset($category->slug==='indoor-plants'?'indoor.webp':'bloom.webp') }}" alt="">
 @else<span><i data-lucide="{{ ['pots-planters'=>'amphora','fruit-plants'=>'apple','seeds'=>'sprout','garden-essentials'=>'shovel','outdoor-plants'=>'trees'][$category->slug] ?? 'leaf' }}"></i></span>@endif
 {{ $category->name }}</a>
 @endforeach
@@ -42,8 +42,8 @@ $business = ['@context'=>'https://schema.org','@type'=>'GardenStore','name'=>'Na
 <div class="nb-grid" style="--items:{{ $bestSellers->count() }}">@foreach($bestSellers as $product)<x-store.product-card :product="$product"/>@endforeach</div>
 @endif
 <div class="nb-pair" id="seasonal">
-@foreach([['seasonal','Let Your Garden Bloom','Explore our beautiful collection of seasonal flowering plants.','Shop Seasonal Flowers','flowering-plants','flower'],['indoor','Bring Home a Little Green','Discover beautiful indoor plants for your living space.','Explore Indoor Plants','indoor-plants','indoor']] as [$key,$title,$copy,$cta,$slug,$query])
-@php($target = $catalogue->firstWhere('slug',$slug) ?? ($key==='seasonal' ? $catalogue->firstWhere('slug','seasonal-flowers') : null))
+@foreach([['seasonal','Let Your Garden Bloom','Explore our beautiful collection of flowering plants.','Shop Flowering Plants','flowering-plants','flower'],['indoor','Bring Home a Little Green','Discover beautiful indoor plants for your living space.','Indoor & Ornamental Plants','indoor-plants','indoor']] as [$key,$title,$copy,$cta,$slug,$query])
+@php($target = $catalogue->firstWhere('slug',$slug))
 <article class="nb-promo">
 <img src="{{ url($site[$key]) }}" loading="lazy" alt="">
 <h2>{{ $title }}</h2><p>{{ $copy }}</p>
@@ -52,7 +52,7 @@ $business = ['@context'=>'https://schema.org','@type'=>'GardenStore','name'=>'Na
 @endforeach
 </div>
 <section class="nb-steps" id="how"><h2>How to Order via WhatsApp</h2>
-@foreach([['shopping-cart','Select Your Plants','Browse the catalogue and add your favourite plants to the cart.'],['clipboard-list','Share Your Details','Review your cart and provide your contact number and delivery details.'],['message-circle','Confirm on WhatsApp','Send your order through WhatsApp. Our team will confirm availability, delivery charges and payment details.']] as [$icon,$title,$copy])
+@foreach([['shopping-cart','Select Your Plants','Browse the catalogue and add your favourite plants to the cart.'],['clipboard-list','Review Quantities','Check your quantities in the cart. Unit prices may vary by quantity.'],['message-circle','Request a Quote','Send your cart on WhatsApp. We’ll confirm prices, availability and delivery charges.']] as [$icon,$title,$copy])
 <div><i data-lucide="{{ $icon }}"></i><strong>{{ $loop->iteration }}. {{ $title }}</strong>{{ $copy }}</div>
 @endforeach</section>
 <div class="nb-pair" id="services">

@@ -45,6 +45,13 @@ return [
         'catalog' => env('WHATSAPP_CATALOG_URL'),
     ],
 
+    'quote_only' => true,
+
+    'delivery_zones' => [
+        'near' => ['label' => 'Within 5 km', 'charge' => 400],
+        'outer' => ['label' => 'Over 5 km and up to 12 km', 'charge' => 1000],
+    ],
+
     'nursery' => [
         'announcement' => 'Locally grown plants',
         'headline' => 'Bring Nature Home',

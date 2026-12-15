@@ -23,7 +23,10 @@ class ExampleTest extends TestCase
     {
         $this->get(route('about'))
             ->assertOk()
-            ->assertSeeText('Nature Bloom Flower Nursery is an owner-operated nursery')
+            ->assertSeeText('Established in 2018, Nature Bloom Flower Nursery')
+            ->assertSeeText('Our Mission')
+            ->assertSeeText('Our Vision')
+            ->assertSeeText('Why Choose Us?')
             ->assertSee(route('shop.index'))
             ->assertSee(route('contact.index').'#directions');
     }

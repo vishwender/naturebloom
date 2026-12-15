@@ -13,7 +13,7 @@ class CreateOrder
 {
     /**
      * @param  array<string, mixed>  $details
-     * @param  array<array{product_id:int,variant_id:?int,quantity:int}>  $cart
+     * @param  array<array{product_id:int,variant_id:?int,quantity:int,unit_price?:numeric-string|float|int}>  $cart
      */
     public function create(array $details, array $cart): Order
     {
@@ -35,7 +35,10 @@ class CreateOrder
                     if ($stock && $stock->stock_quantity < $quantity) {
                         throw ValidationException::withMessages(['cart' => $product->name.' does not have enough stock.']);
                     }
-                    $price = (int) round(100 * ($variant?->sale_price ?? $variant?->price ?? $product->current_price));
+                    $unitPrice = $details['payment_method'] === 'manual'
+                        ? $line['unit_price']
+                        : ($variant?->sale_price ?? $variant?->price ?? $product->current_price);
+                    $price = (int) round(100 * $unitPrice);
                     $subtotal += $price * $quantity;
                     $items[] = [
                         'product_id' => $product->id,
@@ -49,7 +52,7 @@ class CreateOrder
                         $stock->decrement('stock_quantity', $quantity);
                     }
                 }
-                $delivery = $details['delivery_charge'] ?? ($awaiting || $subtotal >= 99900 || $details['delivery_method'] === 'pickup' ? 0 : 100);
+                $delivery = $details['delivery_charge'];
                 $order = Order::create([...$details,
                     'order_number' => 'NB-'.now()->format('Ymd').'-'.Str::upper(Str::random(8)),
                     'public_token' => (string) Str::uuid(),

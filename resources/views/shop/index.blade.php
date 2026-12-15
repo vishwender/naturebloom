@@ -13,10 +13,12 @@
 <label>Search<input type="search" name="q" value="{{ request('q') }}"></label>
 <label>Category<select name="category"><option value="">All categories</option>
 @foreach($categories as $option)<option value="{{ $option->slug }}" @selected($option->id===$category?->id)>{{ $option->name }}</option>@endforeach</select></label>
+@unless(config('services.quote_only'))
 <label>Minimum price (₹)<input type="number" min="0" step=".01" name="min" value="{{ request('min') }}"></label>
 <label>Maximum price (₹)<input type="number" min="0" step=".01" name="max" value="{{ request('max') }}"></label>
+@endunless
 <label><input type="checkbox" name="available" value="1" @checked(request('available'))> In stock only</label>
-<label>Sort by<select name="sort">@foreach(['newest'=>'Newest','price_low'=>'Price: low to high','price_high'=>'Price: high to low','name'=>'Name'] as $key=>$label)<option value="{{ $key }}" @selected(request('sort')===$key)>{{ $label }}</option>@endforeach</select></label>
+<label>Sort by<select name="sort">@foreach(['newest'=>'Newest','name'=>'Name'] + (config('services.quote_only') ? [] : ['price_low'=>'Price: low to high','price_high'=>'Price: high to low']) as $key=>$label)<option value="{{ $key }}" @selected(request('sort')===$key)>{{ $label }}</option>@endforeach</select></label>
 <button class="nb-btn">Apply filters</button><a href="{{ route('shop.index') }}">Clear all</a>
 </form></details>
 <div><p>{{ $products->total() }} products</p>

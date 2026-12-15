@@ -18,6 +18,7 @@ class NurseryOrderTest extends TestCase
 
     public function test_external_links_open_in_new_tabs_while_store_links_stay_in_place(): void
     {
+        config(['services.quote_only' => false]);
         $product = Product::factory()->create(['best_seller' => true]);
         foreach (['/', '/contact', route('products.show', $product->slug)] as $page) {
             $html = $this->get($page)->assertOk()->getContent();
@@ -45,20 +46,21 @@ class NurseryOrderTest extends TestCase
         $this->get('/')->assertOk()->assertSee('https://wa.me/c/918091033809')->assertSee($product->name)->assertSee('Add to Cart');
         $this->get('/shop?q=Snake&min=200&max=300&available=1&sort=price_low')->assertOk()->assertSee($product->name)->assertDontSee('Sold Fern');
         $this->get(route('shop.category', $product->category->slug))->assertOk()->assertSee($product->name);
-        $this->get(route('products.show', $product->slug))->assertOk()->assertSee('Buy via WhatsApp')->assertSee('application/ld+json');
+        $this->get(route('products.show', $product->slug))->assertOk()->assertSee('Request a Quote on WhatsApp')->assertSeeText('Price on request')->assertDontSee('₹299')->assertSee('application/ld+json');
         $this->get('/sitemap.xml')->assertOk()->assertSee(route('products.show', $product->slug));
         $this->post('/cart', [
             'product_id' => $product->id,
             'quantity' => 1])->assertRedirect('/cart');
         $key = array_key_first(session('cart'));
         $this->patch('/cart/'.$key, ['quantity' => 2])->assertRedirect();
-        $this->get('/cart')->assertOk()->assertSee('598');
+        $this->get('/cart')->assertOk()->assertDontSee('₹598')->assertSeeText('Price on request')->assertSeeText('₹400')->assertSeeText('₹1,000')->assertDontSee('Proceed to Checkout');
         $this->delete('/cart/'.$key)->assertRedirect();
         $this->get('/cart')->assertSee('Your cart is empty');
     }
 
     public function test_guest_order_reprices_lines_and_only_reserves_stock_once_on_confirmation(): void
     {
+        config(['services.quote_only' => false]);
         $plant = Product::factory()->create();
         $pot = Product::factory()->create([
             'name' => 'Clay pot',
@@ -122,19 +124,23 @@ class NurseryOrderTest extends TestCase
             'submission_id' => Str::uuid()->toString(),
             'items' => [[
                 'product' => $product->id.':0',
+                'unit_price' => '310.50',
                 'quantity' => 2]]])->assertSessionHasNoErrors();
         $order = Order::sole();
-        $this->assertSame('748.00', $order->total);
+        $this->assertSame('671.00', $order->total);
+        $this->assertSame('349.00', $product->refresh()->price);
+        $this->assertDatabaseHas('order_items', ['order_id' => $order->id, 'price' => 310.50, 'total' => 621]);
         $this->get('/admin/orders?source=phone&date='.now()->toDateString())->assertOk()->assertSee($order->order_number);
         $this->patch(route('admin.orders.update', $order), [...$customer,
             'delivery_charge' => 25])->assertSessionHasNoErrors();
-        $this->assertSame('723.00', $order->refresh()->total);
+        $this->assertSame('646.00', $order->refresh()->total);
         $this->patch(route('admin.orders.payment-status', $order), ['payment_status' => 'paid'])->assertSessionHasNoErrors();
         $this->get(route('admin.orders.show', $order))->assertOk()->assertSee('Payment: paid');
     }
 
     public function test_variant_delivery_message_and_insufficient_stock_at_confirmation(): void
     {
+        config(['services.quote_only' => false]);
         $product = Product::factory()->create();
         $variant = $product->variants()->create([
             'name' => 'Large',
@@ -154,6 +160,7 @@ class NurseryOrderTest extends TestCase
             'phone' => '9876543210',
             'customer_name' => 'Asha',
             'delivery_method' => 'delivery',
+            'delivery_zone' => 'outer',
             'address_line1' => 'A & B Road',
             'city' => 'Dharamshala',
             'state' => 'Himachal Pradesh',
@@ -161,6 +168,7 @@ class NurseryOrderTest extends TestCase
             'submission_id' => session('checkout_id')])->assertRedirect();
         $message = rawurldecode($response->headers->get('Location'));
         $this->assertStringContainsString('A & B Road, Dharamshala, Himachal Pradesh, 176001', $message);
+        $this->assertStringContainsString('Total: ₹2098.00', $message);
         $this->assertStringContainsString('Snake Plant (Large) × 2 – ₹1098.00', $message);
         $order = Order::sole();
         $this->get(route('checkout.success', $order->public_token))->assertOk()->assertSee('Awaiting confirmation')->assertSee('Open WhatsApp');
@@ -188,5 +196,27 @@ class NurseryOrderTest extends TestCase
         $settings->assertExists('nursery.json');
         $this->assertSame('Grow together', $settings->json('nursery.json')['headline']);
         $images->assertExists('storefront/'.$photo->hashName());
+    }
+
+    public function test_quote_requests_include_the_variant_and_quantity_without_catalogue_prices(): void
+    {
+        $product = Product::factory()->create(['price' => 1599]);
+        $variant = $product->variants()->create([
+            'name' => 'Large', 'price' => 1799, 'stock_quantity' => 8, 'status' => true,
+        ]);
+
+        $this->get(route('products.show', $product->slug))->assertOk()
+            ->assertSeeText('Price on request')->assertDontSee('data-price=')
+            ->assertDontSee('₹1,799')->assertDontSee('₹1,599')->assertDontSee('"offers"', false);
+        $this->post('/cart', ['product_id' => $product->id, 'variant_id' => $variant->id, 'quantity' => 4])
+            ->assertRedirect('/cart');
+        $cart = session('cart');
+        $cart[array_key_first($cart)]['price'] = 1799;
+        $this->withSession(['cart' => $cart])->get('/cart')->assertOk()
+            ->assertSee(rawurlencode($product->name.' (Large) × 4'))
+            ->assertDontSee('₹1,799')->assertDontSee('₹7,196')->assertDontSee('Proceed to Checkout');
+        $this->get('/checkout')->assertRedirect('/cart');
+        $this->post('/checkout')->assertRedirect('/cart');
+        $this->assertDatabaseCount('orders', 0);
     }
 }

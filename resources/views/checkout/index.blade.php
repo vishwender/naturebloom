@@ -14,6 +14,14 @@
 <label>Email (optional)<input type="email" name="email" value="{{ old('email',auth()->user()?->email) }}" autocomplete="email"></label>
 <label>Delivery method<select name="delivery_method"><option value="delivery">Home Delivery</option><option value="pickup" @selected(old('delivery_method')==='pickup')>Nursery Pickup</option></select></label>
 <div data-address class="nb-address">
+<label>Distance from the nursery
+<select name="delivery_zone" required>
+<option value="">Select distance</option>
+@foreach(config('services.delivery_zones') as $key => $zone)
+<option value="{{ $key }}" data-charge="{{ $zone['charge'] }}" @selected(old('delivery_zone') === $key)>{{ $zone['label'] }} — ₹{{ number_format($zone['charge']) }}</option>
+@endforeach
+</select></label>
+<p>Beyond 12 km or unsure of the distance? <a class="section-link" href="{{ route('contact.index') }}">Contact us</a> before ordering.</p>
 @foreach(['address_line1'=>'Delivery address','address_line2'=>'Landmark (optional)','city'=>'City','state'=>'State','postal_code'=>'PIN code'] as $key=>$label)
 <label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,auth()->user()?->delivery_address[$key] ?? '') }}"></label>
 @endforeach
@@ -32,7 +40,7 @@
 @endforeach
 <strong>Subtotal ₹{{ number_format($subtotal,2) }}</strong>
 <p data-disclosure>Your order and contact details will be shared with WhatsApp. Review and send the message to request confirmation. The nursery will confirm stock, delivery charges and payment details.</p>
-<p data-cost hidden>Delivery ₹{{ $subtotal>=999?0:100 }} · Total ₹{{ number_format($subtotal+($subtotal>=999?0:100),2) }}</p>
+<p data-cost data-subtotal="{{ $subtotal }}" aria-live="polite">Select a delivery distance to see your total. Nursery pickup is free.</p>
 <button class="nb-btn" type="submit">Send Order on WhatsApp</button>
 </aside>
 </form></div>

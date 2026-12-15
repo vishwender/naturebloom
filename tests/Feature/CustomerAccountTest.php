@@ -152,6 +152,7 @@ class CustomerAccountTest extends TestCase
 
     public function test_checkout_prefills_saved_address(): void
     {
+        config(['services.quote_only' => false]);
         $user = User::factory()->create(['delivery_address' => ['phone' => '9876543210', 'address_line1' => '42 Green Lane', 'city' => 'Shimla', 'state' => 'Himachal Pradesh', 'postal_code' => '171001']]);
         $product = Product::factory()->create();
         $this->actingAs($user)->withSession(['cart' => ['item' => [
@@ -162,6 +163,7 @@ class CustomerAccountTest extends TestCase
 
     public function test_signed_in_checkout_links_order_to_user_and_deducts_stock(): void
     {
+        config(['services.quote_only' => false]);
         $user = User::factory()->create();
         $product = Product::factory()->create();
         $this->actingAs($user)->withSession(['cart' => ['item' => [
@@ -169,15 +171,16 @@ class CustomerAccountTest extends TestCase
         ]]])->post(route('checkout.store'), [
             'customer_name' => 'Garden Friend', 'phone' => '9876543210', 'email' => $user->email,
             'address_line1' => '12 Garden Road', 'city' => 'Dharamshala', 'state' => 'Himachal Pradesh',
-            'postal_code' => '176215', 'payment_method' => 'cod', 'user_id' => 999,
+            'postal_code' => '176215', 'payment_method' => 'cod', 'delivery_zone' => 'near', 'delivery_charge' => 1, 'user_id' => 999,
         ])->assertRedirect()->assertSessionMissing('cart');
-        $this->assertDatabaseHas('orders', ['user_id' => $user->id, 'total' => 449, 'payment_method' => 'cod']);
+        $this->assertDatabaseHas('orders', ['user_id' => $user->id, 'total' => 749, 'payment_method' => 'cod']);
         $this->assertSame(9, $product->fresh()->stock_quantity);
         $this->assertDatabaseHas('order_items', ['product_id' => $product->id, 'quantity' => 1]);
     }
 
     public function test_guest_checkout_cannot_assign_an_order_to_a_customer(): void
     {
+        config(['services.quote_only' => false]);
         $user = User::factory()->create();
         $product = Product::factory()->create();
         $this->withSession(['cart' => ['item' => [
@@ -185,9 +188,9 @@ class CustomerAccountTest extends TestCase
         ]]])->post(route('checkout.store'), [
             'customer_name' => 'Guest', 'phone' => '9876543210', 'email' => $user->email,
             'address_line1' => '12 Garden Road', 'city' => 'Dharamshala', 'state' => 'Himachal Pradesh',
-            'postal_code' => '176215', 'payment_method' => 'cod', 'user_id' => $user->id,
+            'postal_code' => '176215', 'payment_method' => 'cod', 'delivery_zone' => 'outer', 'user_id' => $user->id,
         ])->assertRedirect()->assertSessionMissing('cart');
-        $this->assertDatabaseHas('orders', ['user_id' => null, 'total' => 449]);
+        $this->assertDatabaseHas('orders', ['user_id' => null, 'total' => 1349]);
     }
 
     public function test_customer_cannot_access_admin_login_or_management_pages(): void

@@ -4,13 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    public function category(Request $request, Category $category): View
+    public function category(Request $request, Category $category): View|RedirectResponse
     {
+        if (! $category->status && $category->parent?->status && in_array($category->slug, [
+            'seasonal-flowers', 'seasonal-plants', 'seasonal', 'landscaping', 'landscaping-plants',
+            'indoor-ornamental-plants', 'outdoor-landscaping-plants', 'succulents-cactus',
+        ], true)) {
+            return to_route('shop.category', $category->parent->slug, 301);
+        }
+
         abort_unless($category->status, 404);
 
         return $this->index($request, $category);
@@ -26,6 +34,12 @@ class ShopController extends Controller
             'available' => 'nullable|boolean',
             'sort' => 'nullable|in:price_low,price_high,name,newest']);
         $categories = Category::where('status', true)->orderBy('sort_order')->get();
+        if (config('services.quote_only')) {
+            unset($filters['min'], $filters['max']);
+            if (in_array($filters['sort'] ?? null, ['price_low', 'price_high'], true)) {
+                unset($filters['sort']);
+            }
+        }
         if ($request->filled('category')) {
             $category = $categories->firstWhere('slug', $filters['category']);
             abort_unless($category, 404);

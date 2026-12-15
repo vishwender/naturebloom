@@ -540,12 +540,17 @@ if (checkout) {
         const chat = checkout.elements.payment_method.value === 'whatsapp';
         checkout.target = chat ? '_blank' : '_self';
         checkout.querySelector('[data-address]').hidden = pickup;
-        checkout.querySelectorAll('[data-address] input').forEach(input => {
+        checkout.querySelectorAll('[data-address] input, [data-address] select').forEach(input => {
             input.disabled = pickup;
             input.required = !pickup && input.name !== 'address_line2';
         });
         checkout.querySelector('[data-disclosure]').hidden = !chat;
-        checkout.querySelector('[data-cost]').hidden = chat || pickup;
+        const cost = checkout.querySelector('[data-cost]');
+        const charge = pickup ? 0 : checkout.elements.delivery_zone.selectedOptions[0]?.dataset.charge;
+        const format = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+        cost.textContent = charge === undefined
+            ? 'Select a delivery distance to see your total. Nursery pickup is free.'
+            : `Delivery ${format.format(charge)} · Total ${format.format(Number(cost.dataset.subtotal) + Number(charge))}`;
         checkout.querySelector('button[type=submit]').textContent = chat ? 'Send Order on WhatsApp' : 'Place order';
     };
     checkout.addEventListener('change', refreshCheckout);
@@ -610,8 +615,13 @@ if (lines) {
         const line = lines.firstElementChild.cloneNode(true);
         line.querySelector('select').name = 'items[' + index + '][product]';
         line.querySelector('select').selectedIndex = 0;
-        line.querySelector('input').name = 'items[' + index++ + '][quantity]';
-        line.querySelector('input').value = 1;
+        const quantity = line.querySelector('[name$="[quantity]"]');
+        const price = line.querySelector('[name$="[unit_price]"]');
+        quantity.name = 'items[' + index + '][quantity]';
+        quantity.value = 1;
+        price.name = 'items[' + index + '][unit_price]';
+        price.value = '';
+        index++;
         lines.append(line);
     };
     lines.onclick = event => {
@@ -620,7 +630,7 @@ if (lines) {
 }
 function refreshVariant() {
     const selected = document.querySelector('.product-cart-form [name=variant_id]:checked');
-    if (!selected) return;
+    if (!selected?.dataset.price) return;
     const price = document.querySelector('.product-detail-price');
     price.querySelector('strong').textContent = '₹' + Number(selected.dataset.price).toLocaleString('en-IN');
     price.querySelector('span')?.remove();
