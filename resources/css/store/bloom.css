@@ -1113,8 +1113,18 @@ body:has(.nb-fields) .nb-float {
 
 .nb-category-directory {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(130px, 15vw, 210px)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(150px, 16vw, 225px)), 1fr));
     justify-items: center;
-    row-gap: 2em;
+    gap: 2em 1em;
     margin-bottom: 2em;
+}
+
+.nb-category-directory a {
+    width: min(100%, clamp(148px, 14vw, 216px));
+}
+
+@media (max-width: 360px) {
+    .nb-category-directory {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
