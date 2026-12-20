@@ -1626,16 +1626,40 @@
 
 }
 
+.admin-filter-panel {
+    container-type: inline-size;
+    margin-bottom: 20px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
 .admin-catalog-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-    gap: 10px;
-    margin-bottom: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.admin-catalog-filters .admin-search-bar {
+    margin: 0;
 }
 
 .admin-catalog-filters :is(.admin-filter-select, .admin-search-bar, .admin-search-bar > div) {
     min-width: 0;
     width: 100%;
+}
+
+.admin-catalog-filters :is(input, select, .btn) {
+    min-height: 44px;
+    height: 44px;
+    font-size: 14px;
+    border-radius: 9px;
+}
+
+.admin-catalog-filters :is(input, select):focus-visible {
+    outline: 2px solid var(--green-700);
+    outline-offset: 2px;
 }
 
 .admin-filter-actions {
@@ -1645,6 +1669,48 @@
 
 .admin-filter-actions .btn {
     flex: auto;
-    padding-inline: 10px;
+    padding-inline: 12px;
     white-space: nowrap;
+}
+
+@container (min-width: 416px) {
+    .admin-catalog-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-catalog-filters:has([name="stock"]) .admin-search-bar,
+    .admin-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@container (min-width: 680px) {
+    .admin-catalog-filters {
+        grid-template-columns: 1fr 1fr 200px;
+    }
+
+    .admin-catalog-filters:has([name="stock"]) .admin-search-bar,
+    .admin-filter-actions {
+        grid-column: auto;
+    }
+
+    .admin-catalog-filters:has([name="parent"]) .admin-search-bar {
+        grid-column: span 2;
+    }
+}
+
+@container (min-width: 920px) {
+    .admin-catalog-filters:has([name="parent"]) {
+        grid-template-columns: 1.4fr 1fr 130px 184px 190px;
+    }
+
+    .admin-catalog-filters:has([name="parent"]) .admin-search-bar {
+        grid-column: auto;
+    }
+}
+
+@container (min-width: 1060px) {
+    .admin-catalog-filters:has([name="stock"]) {
+        grid-template-columns: 1.25fr 1fr 148px 128px 184px 190px;
+    }
 }

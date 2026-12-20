@@ -24,7 +24,7 @@ class HomeController extends Controller
             ->orderByDesc('featured')
             ->orderBy('sort_order')
             ->get();
-        $categories = $catalogue->reject(fn (Category $category): bool => $category->slug === 'garden-services');
+        $categories = $catalogue->where('featured', true);
 
         $bestSellers = Product::query()
             ->with(['primaryImage', 'images', 'variants' => fn ($query) => $query->where('status', true)])

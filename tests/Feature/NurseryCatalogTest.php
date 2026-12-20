@@ -6,12 +6,27 @@ use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NurseryCatalogTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_homepage_category_tiles_only_show_active_featured_categories(): void
+    {
+        Category::factory()->create(['featured' => false]);
+        Category::factory()->create(['featured' => true, 'status' => false]);
+        $this->get('/')->assertOk()->assertDontSee('class="nb-categories"', false);
+
+        $featured = Category::factory()->create(['featured' => true]);
+        $html = $this->get('/')->assertOk()->getContent();
+        $tiles = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll('.nb-categories a');
+
+        $this->assertCount(1, $tiles);
+        $this->assertSame(route('shop.category', $featured->slug), $tiles->item(0)->getAttribute('href'));
+    }
 
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
     {
