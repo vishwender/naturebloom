@@ -661,7 +661,7 @@ $product
 
             @else
 
-            <div class="admin-no-images">
+            <div class="admin-no-images" id="empty-product-images">
 
                 <i data-lucide="image"></i>
 
@@ -674,21 +674,35 @@ $product
             @endif
 
 
+            <div class="admin-image-manager" id="photo-previews" aria-label="Selected photos" role="list" hidden></div>
+            <template id="photo-preview">
+                <div class="pending-photo" role="listitem">
+                    <div class="admin-image-preview">
+                        <img alt="">
+                    </div>
+                    <small role="status">Selected</small>
+                </div>
+            </template>
+
             <div class="admin-field image-upload-field">
 
-                <label>
+                <label for="product-images">
                     Add Images
                 </label>
 
                 <input
                     type="file"
                     name="images[]"
+                    id="product-images"
+                    aria-describedby="photo-limits photo-error"
+                    data-file-limit="{{ min(5 * 1024 * 1024, ini_parse_quantity(ini_get('upload_max_filesize')) ?: PHP_INT_MAX) }}"
+                    data-post-limit="{{ ini_parse_quantity(ini_get('post_max_size')) }}"
+                    data-file-count="{{ (int) ini_get('max_file_uploads') }}"
                     accept="image/jpeg,image/png,image/webp"
                     multiple>
 
-                <small>
-                    JPG, PNG or WebP. Maximum 5 MB each.
-                </small>
+                <small id="photo-limits">JPG, PNG or WebP. Maximum 5 MB each, subject to server limits.</small>
+                <p id="photo-error" class="field-error" role="alert" hidden></p>
 
             </div>
 

@@ -29,6 +29,123 @@ document.addEventListener('DOMContentLoaded', () => {
         message.replaceChildren(link);
     });
 
+    const createProduct = document.querySelector('[data-create-product]');
+    const photos = document.getElementById('product-images');
+    const previews = document.getElementById('photo-previews');
+    if (photos) {
+        const error = document.getElementById('photo-error');
+        const fileLimit = Number(photos.dataset.fileLimit);
+        const postLimit = Number(photos.dataset.postLimit);
+        const fileCount = Number(photos.dataset.fileCount);
+
+        const template = document.getElementById('photo-preview');
+        const empty = document.getElementById('empty-product-images');
+
+        photos.addEventListener('change', () => {
+            const files = Array.from(photos.files);
+            const oversized = files.find(file => file.size > fileLimit);
+            let message = '';
+
+            if (oversized) {
+                message = `${oversized.name} exceeds the ${fileLimit / 1048576} MB limit. Choose a smaller photo.`;
+            } else if (!createProduct && files.length > fileCount) {
+                message = `Select up to ${fileCount} photos at a time. You can add more after saving.`;
+            } else if (!createProduct && postLimit > 0 && files.reduce((total, file) => total + file.size, 0) >= postLimit) {
+                message = `The whole form must be under ${postLimit / 1048576} MB. Select fewer photos and add the rest after saving.`;
+            }
+
+            previews.querySelectorAll('img').forEach(image => URL.revokeObjectURL(image.src));
+            previews.replaceChildren();
+            previews.hidden = !files.length;
+            if (empty) {
+                empty.hidden = files.length > 0;
+            }
+
+            for (const file of files) {
+                const preview = template.content.firstElementChild.cloneNode(true);
+                const image = preview.querySelector('img');
+                image.alt = file.name;
+                image.addEventListener('error', () => {
+                    preview.querySelector('small').textContent = 'Preview unavailable';
+                });
+                image.src = URL.createObjectURL(file);
+                previews.append(preview);
+            }
+
+            photos.setCustomValidity(message);
+            photos.setAttribute('aria-invalid', String(Boolean(message)));
+            error.textContent = message;
+            error.hidden = !message;
+        });
+    }
+
+    if (createProduct && photos) {
+        createProduct.addEventListener('submit', async (event) => {
+            const submit = createProduct.querySelector('[type="submit"]');
+            if (submit.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            const files = Array.from(photos.files);
+            if (!files.length) {
+                return;
+            }
+
+            event.preventDefault();
+            const data = new FormData(createProduct);
+            data.delete('images[]');
+            const progress = createProduct.querySelector('[data-save-progress]');
+            const error = createProduct.querySelector('[data-save-error]');
+            const controls = Array.from(createProduct.elements).filter(control => !control.disabled);
+            controls.forEach(control => control.disabled = true);
+            error.hidden = true;
+            progress.hidden = false;
+            progress.textContent = 'Saving product details…';
+            let product;
+            let currentFile;
+            let photoStatus;
+
+            try {
+                product = await saveProductRequest(createProduct.action, data);
+                for (const [index, file] of files.entries()) {
+                    currentFile = file.name;
+                    photoStatus = previews.children[index]?.querySelector('small');
+                    if (photoStatus) {
+                        photoStatus.textContent = 'Uploading…';
+                    }
+                    progress.textContent = `Product saved. Uploading photo ${index + 1} of ${files.length}…`;
+                    const body = new FormData();
+                    body.append('_token', data.get('_token'));
+                    body.append('images[]', file);
+                    await saveProductRequest(product.upload, body);
+                    if (photoStatus) {
+                        photoStatus.textContent = 'Uploaded';
+                    }
+                }
+                progress.textContent = 'Product and photos saved.';
+                window.location.replace(product.index);
+            } catch (failure) {
+                progress.hidden = true;
+                error.hidden = false;
+                if (photoStatus) {
+                    photoStatus.textContent = 'Upload unconfirmed';
+                }
+                if (product) {
+                    error.textContent = `Product saved. Could not confirm upload of ${currentFile}. ${failure.message} `;
+                    const link = document.createElement('a');
+                    link.href = product.edit;
+                    link.textContent = 'Edit this product to check and add missing photos.';
+                    error.append(link);
+                } else {
+                    controls.forEach(control => control.disabled = false);
+                    error.textContent = failure.message;
+                }
+                error.scrollIntoView({ block: 'center' });
+            }
+        });
+    }
+
     const description = document.getElementById('short-description');
     const limitHint = document.getElementById('description-limit');
 
@@ -677,3 +794,38 @@ function refreshVariant() {
 }
 document.querySelectorAll('.product-cart-form [name=variant_id]').forEach(input => input.addEventListener('change', refreshVariant));
 refreshVariant();
+
+
+async function saveProductRequest(url, body) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
+    let response;
+    let result;
+    try {
+        response = await fetch(url, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body,
+            signal: controller.signal,
+        });
+        result = await response.json().catch(() => null);
+    } catch {
+        throw new Error('The server did not respond. Check Products before retrying.');
+    } finally {
+        clearTimeout(timer);
+    }
+
+    if (response.status === 422 && result?.errors) {
+        throw new Error(Object.values(result.errors).flat().join(' '));
+    }
+    if (response.status === 413) {
+        throw new Error('The upload exceeds the server limit. Choose a smaller image.');
+    }
+    if ([401, 419].includes(response.status)) {
+        throw new Error('Your session expired. Sign in again.');
+    }
+    if (response.status !== 201 || !(result?.saved || result?.upload)) {
+        throw new Error('The server could not confirm the save. Check Products before retrying.');
+    }
+    return result;
+}

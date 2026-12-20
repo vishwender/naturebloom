@@ -32,6 +32,7 @@
 
 
 <form
+    data-create-product
     method="POST"
     action="{{ route('admin.products.store') }}"
     enctype="multipart/form-data">
@@ -42,6 +43,8 @@
     @include('admin.products._form')
 
 
+    <p data-save-progress role="status" hidden></p>
+    <div data-save-error class="validation-alert" role="alert" hidden></div>
     <div class="admin-form-actions">
 
         <button

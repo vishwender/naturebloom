@@ -1248,6 +1248,33 @@
     font-size: 13px;
 }
 
+#photo-previews[hidden],
+#empty-product-images[hidden] {
+    display: none;
+}
+
+#photo-previews:has(> :only-child) {
+    grid-template-columns: 1fr;
+}
+
+.pending-photo {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.pending-photo img {
+    object-fit: contain;
+}
+
+.pending-photo small {
+    display: block;
+    padding: 8px;
+    color: var(--green-800);
+    text-align: center;
+    font-weight: 600;
+}
+
 .image-upload-field {
     margin-bottom: 0;
 }

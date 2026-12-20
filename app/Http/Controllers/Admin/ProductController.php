@@ -6,14 +6,23 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    private const PHOTO_MESSAGES = [
+        'images.*.image' => 'Choose a valid image for photo :position, such as a JPG, PNG or WebP file.',
+        'images.*.max' => 'Photo :position is too large. Choose an image of 5 MB or less.',
+        'images.*.uploaded' => 'Photo :position could not be uploaded. Try a smaller image.',
+    ];
+
     public function index(Request $request): View
     {
         $filters = $request->validate([
@@ -67,39 +76,25 @@ class ProductController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $data =
-            $this->validateProduct(
-                $request
-            );
+        $data = $this->validateProduct($request);
 
-        DB::transaction(
-            function () use (
-                $request,
-                $data
-            ) {
+        $product = DB::transaction(function () use ($request, $data): Product {
+            $product = Product::create($this->prepareProductData($request, $data));
+            $this->storeVariants($request, $product);
+            $this->storeImages($request, $product);
 
-                $data =
-                    $this->prepareProductData(
-                        $request,
-                        $data
-                    );
+            return $product;
+        });
 
-                $product =
-                    Product::create($data);
-
-                $this->storeImages(
-                    $request,
-                    $product
-                );
-
-                $this->storeVariants(
-                    $request,
-                    $product
-                );
-            }
-        );
+        if ($request->expectsJson()) {
+            return response()->json([
+                'upload' => route('admin.products.images.store', $product),
+                'edit' => route('admin.products.edit', $product),
+                'index' => route('admin.products.index'),
+            ], 201);
+        }
 
         return redirect()
             ->route('admin.products.index')
@@ -107,6 +102,20 @@ class ProductController extends Controller
                 'success',
                 'Product created successfully.'
             );
+    }
+
+    public function uploadPhoto(Request $request, Product $product): JsonResponse
+    {
+        $request->validate([
+            'images' => ['required', 'array', 'size:1'],
+            'images.*' => ['required', 'image', 'max:5120'],
+        ], self::PHOTO_MESSAGES);
+
+        DB::transaction(function () use ($request, $product): void {
+            $this->storeImages($request, Product::lockForUpdate()->findOrFail($product->id));
+        });
+
+        return response()->json(['saved' => true], 201);
     }
 
     public function edit(Product $product)
@@ -290,6 +299,7 @@ class ProductController extends Controller
                 'string',
             ],
 
+            'images' => ['sometimes', 'array'],
             'images.*' => [
                 'nullable',
                 'image',
@@ -327,9 +337,7 @@ class ProductController extends Controller
 
         ], [
             'short_description.max' => 'Keep the short description to :max characters or fewer. Move extra details to Full Description.',
-            'images.*.image' => 'Choose a valid image for photo :position, such as a JPG, PNG or WebP file.',
-            'images.*.max' => 'Photo :position is too large. Choose an image of 5 MB or less.',
-            'images.*.uploaded' => 'Photo :position could not be uploaded. Try a smaller image.',
+            ...self::PHOTO_MESSAGES,
         ]);
     }
 
@@ -394,7 +402,8 @@ class ProductController extends Controller
         Product $product
     ): void {
 
-        if (! $request->hasFile('images')) {
+        $photos = array_values($request->file('images', []));
+        if ($photos === []) {
             return;
         }
 
@@ -415,35 +424,31 @@ class ProductController extends Controller
                 ?? 0
             );
 
-        foreach (
-            $request->file('images') as $index => $image
-        ) {
+        $storedPaths = [];
 
-            $path =
-                $image->store(
-                    'products',
-                    'public'
-                );
+        try {
+            foreach ($photos as $index => $photo) {
+                $path = $photo->store('products', 'public');
 
-            $product
-                ->images()
-                ->create([
+                if ($path === false) {
+                    throw ValidationException::withMessages([
+                        "images.{$index}" => 'The server could not save the photo. Check available storage and write permissions, then select the photos again.',
+                    ]);
+                }
 
+                $storedPaths[] = $path;
+                $product->images()->create([
                     'image' => $path,
-
-                    'is_primary' => ! $hasPrimary
-                        && $index === 0,
-
+                    'is_primary' => ! $hasPrimary && $index === 0,
                     'sort_order' => ++$sortOrder,
-
                 ]);
-
-            if (
-                ! $hasPrimary
-                && $index === 0
-            ) {
-                $hasPrimary = true;
             }
+        } catch (\Throwable $exception) {
+            if ($storedPaths !== []) {
+                Storage::disk('public')->delete($storedPaths);
+            }
+
+            throw $exception;
         }
     }
 

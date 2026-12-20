@@ -80,6 +80,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('products', AdminProductController::class);
         Route::patch('/products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])->name('products.images.primary');
         Route::delete('/products/{product}/images/{image}', [AdminProductController::class, 'deleteImage'])->name('products.images.destroy');
+        Route::post('/products/{product}/images', [AdminProductController::class, 'uploadPhoto'])->name('products.images.store');
         Route::post('/products/{product}/images/sort', [AdminProductController::class, 'sortImages'])->name('products.images.sort');
         Route::get('/storefront', [StorefrontController::class, 'edit'])->name('storefront.edit');
         Route::put('/storefront', [StorefrontController::class, 'update'])->name('storefront.update');
