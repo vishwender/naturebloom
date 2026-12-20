@@ -26,6 +26,19 @@
 
 </div>
 
+<x-admin.catalog-filters :action="route('admin.categories.index')" search="Category name or slug">
+    <select name="parent" aria-label="Category hierarchy" class="admin-filter-select">
+        <option value="">All categories</option>
+        <option value="root" @selected(request('parent') === 'root')>Top-level categories</option>
+        <option value="children" @selected(request('parent') === 'children')>All subcategories</option>
+        <optgroup label="Subcategories of">
+            @foreach($parents as $id => $name)
+                <option value="{{ $id }}" @selected(request('parent') === (string) $id)>Under {{ $name }}</option>
+            @endforeach
+        </optgroup>
+    </select>
+</x-admin.catalog-filters>
+
 <div class="admin-card">
 
     <div class="admin-table-wrap">

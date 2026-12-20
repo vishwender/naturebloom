@@ -11,19 +11,39 @@ use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $categories = Category::query()
-            ->with('parent')
-            ->withCount('products')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->paginate(20);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'boolean'],
+            'featured' => ['nullable', 'boolean'],
+            'parent' => ['nullable', 'string', 'regex:/^(root|children|[1-9][0-9]*)$/'],
+        ]);
 
-        return view(
-            'admin.categories.index',
-            compact('categories')
-        );
+        $query = Category::query()->with('parent')->withCount('products');
+
+        if (isset($filters['parent'])) {
+            match ($filters['parent']) {
+                'root' => $query->whereNull('parent_id'),
+                'children' => $query->whereNotNull('parent_id'),
+                default => $query->where('parent_id', $filters['parent']),
+            };
+        }
+
+        if (isset($filters['q'])) {
+            $query->whereAny(['name', 'slug'], 'like', '%'.$filters['q'].'%');
+        }
+
+        foreach (['status', 'featured'] as $flag) {
+            if (isset($filters[$flag])) {
+                $query->where($flag, $filters[$flag]);
+            }
+        }
+
+        $categories = $query->orderBy('sort_order')->orderBy('name')->orderBy('id')->paginate(20)->withQueryString();
+        $parents = Category::query()->whereNull('parent_id')->orderBy('name')->pluck('name', 'id');
+
+        return view('admin.categories.index', compact('categories', 'parents'));
     }
 
     public function create(Request $request): View

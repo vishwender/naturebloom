@@ -33,46 +33,20 @@
 </div>
 
 
-<form
-    method="GET"
-    class="admin-search-bar">
-
-    <div>
-
-        <i data-lucide="search"></i>
-
-        <input
-            type="search"
-            name="q"
-            value="{{ request('q') }}"
-            placeholder="Search products...">
-
-    </div>
-
-
-    <button
-        type="submit"
-        class="btn btn-primary">
-
-        Search
-
-    </button>
-
-
-    @if(request('q'))
-
-    <a
-        href="{{ route('admin.products.index') }}"
-        class="btn btn-light">
-
-        Clear
-
-    </a>
-
-    @endif
-
-</form>
-
+<x-admin.catalog-filters :action="route('admin.products.index')" search="Name, SKU or slug">
+    <select name="category_id" aria-label="Category" class="admin-filter-select">
+        <option value="">All categories</option>
+        @foreach($categories as $id => $name)
+            <option value="{{ $id }}" @selected(request('category_id') === (string) $id)>{{ $name }}</option>
+        @endforeach
+    </select>
+    <select name="stock" aria-label="Stock" class="admin-filter-select">
+        <option value="">All stock levels</option>
+        @foreach(['in' => 'In stock', 'low' => 'Low stock (1–5)', 'out' => 'Out of stock', 'untracked' => 'Not tracked'] as $value => $label)
+            <option value="{{ $value }}" @selected(request('stock') === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
+</x-admin.catalog-filters>
 
 <div class="admin-card">
 

@@ -10,39 +10,48 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $products = Product::query()
-            ->with([
-                'category',
-                'primaryImage',
-            ])
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'boolean'],
+            'featured' => ['nullable', 'boolean'],
+            'category_id' => ['nullable', 'integer', 'min:1'],
+            'stock' => ['nullable', 'in:in,low,out,untracked'],
+        ]);
 
-            ->when(
-                $request->filled('q'),
-                function ($query) use ($request) {
+        $query = Product::query()->with(['category', 'primaryImage']);
 
-                    $query->where(
-                        'name',
-                        'like',
-                        '%'.$request->q.'%'
-                    );
-                }
-            )
+        if (isset($filters['category_id'])) {
+            $query->where('category_id', $filters['category_id']);
+        }
 
-            ->latest()
+        match ($filters['stock'] ?? null) {
+            'in' => $query->where('manage_stock', true)->where('stock_quantity', '>', 0),
+            'low' => $query->where('manage_stock', true)->whereBetween('stock_quantity', [1, 5]),
+            'out' => $query->where('manage_stock', true)->where('stock_quantity', '<=', 0),
+            'untracked' => $query->where('manage_stock', false),
+            default => null,
+        };
 
-            ->paginate(20)
+        if (isset($filters['q'])) {
+            $query->whereAny(['name', 'slug', 'sku'], 'like', '%'.$filters['q'].'%');
+        }
 
-            ->withQueryString();
+        foreach (['status', 'featured'] as $flag) {
+            if (isset($filters[$flag])) {
+                $query->where($flag, $filters[$flag]);
+            }
+        }
 
-        return view(
-            'admin.products.index',
-            compact('products')
-        );
+        $products = $query->latest()->orderByDesc('id')->paginate(20)->withQueryString();
+        $categories = Category::query()->orderBy('name')->pluck('name', 'id');
+
+        return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function create()
