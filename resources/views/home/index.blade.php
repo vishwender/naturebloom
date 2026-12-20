@@ -27,15 +27,10 @@ $business = ['@context'=>'https://schema.org','@type'=>'GardenStore','name'=>'Na
 </div></div>
 <div class="nb-wrap nb-home">
 @if($categories->isNotEmpty())
-<div class="nb-section"><h2>Shop by Category <i data-lucide="sprout"></i></h2><a href="{{ route('shop.index') }}">View All Categories →</a></div>
+<div class="nb-section"><h2>Shop by Category <i data-lucide="sprout"></i></h2><a href="{{ route('shop.categories') }}">View All Categories →</a></div>
 <div class="nb-categories">
 @foreach($categories as $category)
-<a href="{{ $category->slug === 'garden-services' ? '#services' : route('shop.category',$category->slug) }}">
-@if($category->image)<img src="{{ asset('storage/'.$category->image) }}" alt="">
-@elseif($category->slug === 'garden-services')<img src="{{ asset('gardening.webp') }}" alt="">
-@elseif(in_array($category->slug,['indoor-plants','flowering-plants']))<img src="{{ asset($category->slug==='indoor-plants'?'indoor.webp':'bloom.webp') }}" alt="">
-@else<span><i data-lucide="{{ ['pots-planters'=>'amphora','fruit-plants'=>'apple','seeds'=>'sprout','garden-essentials'=>'shovel','outdoor-plants'=>'trees'][$category->slug] ?? 'leaf' }}"></i></span>@endif
-{{ $category->name }}</a>
+<x-store.category-tile :category="$category" :href="$category->slug === 'garden-services' ? '#services' : null" />
 @endforeach
 </div>
 @endif

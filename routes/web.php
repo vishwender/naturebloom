@@ -52,6 +52,7 @@ Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 |--------------------------------------------------------------------------
 */
 
+Route::get('/categories', [ShopController::class, 'categories'])->name('shop.categories');
 Route::get('/category/{category:slug}', [ShopController::class, 'category'])->name('shop.category');
 
 /*

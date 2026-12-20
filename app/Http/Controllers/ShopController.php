@@ -10,6 +10,18 @@ use Illuminate\View\View;
 
 class ShopController extends Controller
 {
+    public function categories(): View
+    {
+        $categories = Category::query()
+            ->where('status', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get();
+
+        return view('shop.categories', compact('categories'));
+    }
+
     public function category(Request $request, Category $category): View|RedirectResponse
     {
         if (! $category->status && $category->parent?->status && in_array($category->slug, [

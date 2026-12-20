@@ -28,6 +28,25 @@ class NurseryCatalogTest extends TestCase
         $this->assertSame(route('shop.category', $featured->slug), $tiles->item(0)->getAttribute('href'));
     }
 
+    public function test_all_categories_lists_active_categories_before_showing_the_selected_plants(): void
+    {
+        $featured = Category::factory()->create(['featured' => true, 'sort_order' => 2]);
+        $other = Category::factory()->create(['featured' => false, 'sort_order' => 1]);
+        Category::factory()->create(['status' => false]);
+        Product::factory()->for($featured)->create(['name' => 'Pink Rose']);
+        Product::factory()->for($other)->create(['name' => 'Boston Fern']);
+
+        $this->get('/')->assertOk()->assertSee(route('shop.categories'));
+        $html = $this->get(route('shop.categories'))->assertOk()
+            ->assertDontSeeText('Pink Rose')->assertDontSeeText('Boston Fern')->getContent();
+        $tiles = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll('.nb-categories a');
+
+        $this->assertCount(2, $tiles);
+        $this->assertSame(route('shop.category', $other->slug), $tiles->item(0)->getAttribute('href'));
+        $this->get($tiles->item(0)->getAttribute('href'))->assertOk()
+            ->assertSeeText('Boston Fern')->assertDontSeeText('Pink Rose');
+    }
+
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
     {
         $this->seed(NurseryCatalogSeeder::class);
