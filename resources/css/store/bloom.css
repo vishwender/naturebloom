@@ -342,7 +342,7 @@ body:has(.nb-top) {
 
 .nb-categories a {
     flex: none;
-    width: clamp(106px,9vw,136px);
+    width: clamp(116px,11.5vw,176px);
     overflow-wrap: anywhere;
     text-align: center;
     font-weight: 600;
