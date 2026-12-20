@@ -14,7 +14,7 @@
 {{ $orders->links('components.store.pagination') }}
 </section>
 <section class="checkout-card account-form" aria-labelledby="password-title"><h2 id="password-title">Change password</h2>
-@if($errors->password->any())<div class="cart-error" role="alert">{{ $errors->password->first() }}</div>@endif
+<x-validation-errors bag="password" />
 <form method="POST" action="{{ route('account.password') }}">@csrf @method('PUT')
 @foreach(['current_password' => 'Current password', 'password' => 'New password (at least 8 characters)', 'password_confirmation' => 'Confirm new password'] as $field => $label)
 <div class="checkout-field"><label for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" type="password" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" required></div>

@@ -155,7 +155,7 @@
 
             <div class="admin-content">
 
-                @foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
+                <x-validation-errors />
                 @if(session('success'))
 
                 <div class="admin-alert">

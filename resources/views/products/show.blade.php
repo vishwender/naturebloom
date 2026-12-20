@@ -363,13 +363,6 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                     </form>
 
                 </div>
-                @error('cart')
-
-                <div class="cart-error">
-                    {{ $message }}
-                </div>
-
-                @enderror
 
 
                 <x-store.whatsapp-enquiry :product-name="$product->name" />

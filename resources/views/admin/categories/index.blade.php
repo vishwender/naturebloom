@@ -26,16 +26,6 @@
 
 </div>
 
-
-@if($errors->any())
-
-<div class="admin-error">
-    {{ $errors->first() }}
-</div>
-
-@endif
-
-
 <div class="admin-card">
 
     <div class="admin-table-wrap">

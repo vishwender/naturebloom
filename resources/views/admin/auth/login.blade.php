@@ -41,15 +41,7 @@
         </div>
 
 
-        @if($errors->any())
-
-        <div class="admin-error">
-
-            {{ $errors->first() }}
-
-        </div>
-
-        @endif
+        <x-validation-errors />
 
 
         <form

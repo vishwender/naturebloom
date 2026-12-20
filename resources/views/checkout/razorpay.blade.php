@@ -92,7 +92,7 @@
 
             <p
                 id="paymentError"
-                class="razorpay-error"
+                class="razorpay-error validation-alert" role="alert"
                 hidden>
             </p>
 
@@ -223,7 +223,7 @@
                         errorBox.hidden = false;
 
                         errorBox.textContent =
-                            error.message;
+                            'We could not confirm your payment. Check your order status or contact the nursery before paying again.';
 
 
                         button.disabled = false;

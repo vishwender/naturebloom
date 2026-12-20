@@ -4,7 +4,6 @@
 <div class="nb-wrap nb-list">
 <h1>Checkout</h1>
 @guest<p>Continue as a guest or <a href="{{ route('login') }}">sign in</a> to use your saved address.</p>@endguest
-@foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <form action="{{ route('checkout.store') }}" method="post" class="checkout-layout" target="_blank" rel="noopener" data-checkout>
 @csrf
 <input type="hidden" name="submission_id" value="{{ $submission }}">

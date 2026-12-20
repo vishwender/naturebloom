@@ -128,16 +128,15 @@ $product
 
             <div class="admin-field">
 
-                <label>
-                    Short Description
-                </label>
+                <label for="short-description">Short Description</label>
 
                 <textarea
+                    id="short-description"
                     name="short_description"
-                    rows="3">{{ old(
-                'short_description',
-                $product?->short_description
-            ) }}</textarea>
+                    rows="3"
+                    aria-describedby="description-limit"
+                    @error('short_description') aria-invalid="true" @enderror>{{ old('short_description', $product?->short_description) }}</textarea>
+                <small id="description-limit" data-limit="500">Use up to 500 characters. Put longer details in Full Description.</small>
 
             </div>
 
@@ -577,6 +576,9 @@ $product
 
             @if($product?->images?->count())
 
+            <p class="validation-alert" role="alert" id="image-order-error" hidden>
+                We couldn’t save the image order. Please try dragging the images again.
+            </p>
             <div
                 class="admin-image-manager"
                 id="productImageManager"

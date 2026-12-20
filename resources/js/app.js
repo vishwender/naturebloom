@@ -8,6 +8,45 @@ createIcons({
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    document.querySelectorAll('[data-error-field]').forEach((message) => {
+        const [base, ...parts] = message.dataset.errorField.split('.');
+        const name = base + parts.map(part => '[' + part + ']').join('');
+        const fields = document.getElementsByName(base === 'images' && parts.length ? 'images[]' : name);
+        const field = fields.length === 1 ? fields[0] : null;
+
+        if (!field?.matches('input:not([type="hidden"]), select, textarea') || field.disabled) {
+            return;
+        }
+
+        field.id ||= message.id + '-input';
+        field.setAttribute('aria-invalid', 'true');
+        const hint = field.getAttribute('aria-describedby');
+        field.setAttribute('aria-describedby', hint ? hint + ' ' + message.id : message.id);
+
+        const link = document.createElement('a');
+        link.href = '#' + field.id;
+        link.textContent = message.textContent;
+        message.replaceChildren(link);
+    });
+
+    const description = document.getElementById('short-description');
+    const limitHint = document.getElementById('description-limit');
+
+    if (description && limitHint) {
+        const limit = Number(limitHint.dataset.limit);
+        const updateCount = () => {
+            const count = Array.from(description.value).length;
+            const over = count > limit;
+            limitHint.textContent = over
+                ? `${count} / ${limit} characters. Move ${count - limit} ${count - limit === 1 ? 'character' : 'characters'} to Full Description.`
+                : `${count} / ${limit} characters`;
+            description.setCustomValidity(over ? limitHint.textContent : '');
+            description.setAttribute('aria-invalid', String(over));
+        };
+        description.addEventListener('input', updateCount);
+        updateCount();
+    }
+
     const adminPasswordToggle = document.querySelector('[data-admin-password-toggle]');
     const adminPasswordInput = document.getElementById('login-password');
 
@@ -453,6 +492,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
+        const orderError = document.getElementById('image-order-error');
+        orderError.hidden = true;
+
         const images = [
             ...container.querySelectorAll(
                 '.admin-image-item'
@@ -523,9 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             console.error(error);
 
-            alert(
-                'Image order could not be saved.'
-            );
+            orderError.hidden = false;
 
         }
 

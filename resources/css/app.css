@@ -11,3 +11,56 @@
 @import './store/responsive.css';
 
 @import './store/bloom.css';
+
+.validation-alert:not([hidden]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-block: 18px;
+    padding: 16px 18px;
+    border: 1px solid #f1bcb4;
+    border-left: 4px solid #bb382b;
+    border-radius: 12px;
+    background: #fff4f1;
+    color: #81251d;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.validation-alert svg {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    margin-top: 1px;
+}
+
+.validation-alert ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-alert li + li {
+    margin-top: 6px;
+}
+
+.validation-alert a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+body form :is(input, textarea, select)[aria-invalid="true"] {
+    border-color: #bb382b;
+    box-shadow: 0 0 0 2px #bb382b20;
+    scroll-margin-top: 120px;
+}
+
+.admin-field #short-description[aria-invalid="true"] + small,
+.admin-field .field-error,
+.checkout-field .contact-error {
+    color: #a12622;
+    font-weight: 600;
+}

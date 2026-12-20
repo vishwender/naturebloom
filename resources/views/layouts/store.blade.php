@@ -40,7 +40,7 @@
     @include('components.store.header')
 
     <main>
-        @error('cart')<div role="alert" class="container cart-error">{{ $message }}</div>@enderror
+        <x-validation-errors class="container" />
         @yield('content')
     </main>
 

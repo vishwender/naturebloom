@@ -36,16 +36,6 @@
 
         @endif
 
-
-        @if($errors->any())
-
-        <div class="cart-error">
-            {{ $errors->first() }}
-        </div>
-
-        @endif
-
-
         @if(count($cart))
 
         <div class="cart-layout">

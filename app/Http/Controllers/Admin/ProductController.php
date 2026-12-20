@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use App\Models\ProductImage;
 
 class ProductController extends Controller
 {
@@ -28,7 +28,7 @@ class ProductController extends Controller
                     $query->where(
                         'name',
                         'like',
-                        '%' . $request->q . '%'
+                        '%'.$request->q.'%'
                     );
                 }
             )
@@ -39,13 +39,11 @@ class ProductController extends Controller
 
             ->withQueryString();
 
-
         return view(
             'admin.products.index',
             compact('products')
         );
     }
-
 
     public function create()
     {
@@ -54,13 +52,11 @@ class ProductController extends Controller
             ->orderBy('name')
             ->get();
 
-
         return view(
             'admin.products.create',
             compact('categories')
         );
     }
-
 
     public function store(Request $request)
     {
@@ -68,7 +64,6 @@ class ProductController extends Controller
             $this->validateProduct(
                 $request
             );
-
 
         DB::transaction(
             function () use (
@@ -82,16 +77,13 @@ class ProductController extends Controller
                         $data
                     );
 
-
                 $product =
                     Product::create($data);
-
 
                 $this->storeImages(
                     $request,
                     $product
                 );
-
 
                 $this->storeVariants(
                     $request,
@@ -99,7 +91,6 @@ class ProductController extends Controller
                 );
             }
         );
-
 
         return redirect()
             ->route('admin.products.index')
@@ -109,7 +100,6 @@ class ProductController extends Controller
             );
     }
 
-
     public function edit(Product $product)
     {
         $product->load([
@@ -117,13 +107,11 @@ class ProductController extends Controller
             'variants',
         ]);
 
-
         $categories =
             Category::query()
-            ->where('status', true)
-            ->orderBy('name')
-            ->get();
-
+                ->where('status', true)
+                ->orderBy('name')
+                ->get();
 
         return view(
             'admin.products.edit',
@@ -133,7 +121,6 @@ class ProductController extends Controller
             )
         );
     }
-
 
     public function update(
         Request $request,
@@ -145,7 +132,6 @@ class ProductController extends Controller
                 $request,
                 $product
             );
-
 
         DB::transaction(
             function () use (
@@ -160,20 +146,16 @@ class ProductController extends Controller
                         $data
                     );
 
-
                 $product->update($data);
-
 
                 $this->storeImages(
                     $request,
                     $product
                 );
 
-
                 $product
                     ->variants()
                     ->delete();
-
 
                 $this->storeVariants(
                     $request,
@@ -181,7 +163,6 @@ class ProductController extends Controller
                 );
             }
         );
-
 
         return redirect()
             ->route('admin.products.index')
@@ -191,12 +172,10 @@ class ProductController extends Controller
             );
     }
 
-
     public function destroy(Product $product)
     {
         foreach (
-            $product->images
-            as $image
+            $product->images as $image
         ) {
 
             Storage::disk('public')
@@ -205,9 +184,7 @@ class ProductController extends Controller
                 );
         }
 
-
         $product->delete();
-
 
         return back()
             ->with(
@@ -215,7 +192,6 @@ class ProductController extends Controller
                 'Product deleted.'
             );
     }
-
 
     private function validateProduct(
         Request $request,
@@ -240,7 +216,7 @@ class ProductController extends Controller
                 'string',
                 'max:255',
                 'unique:products,slug,'
-                    . ($product?->id ?? 'NULL'),
+                    .($product?->id ?? 'NULL'),
             ],
 
             'sku' => [
@@ -248,7 +224,7 @@ class ProductController extends Controller
                 'string',
                 'max:100',
                 'unique:products,sku,'
-                    . ($product?->id ?? 'NULL'),
+                    .($product?->id ?? 'NULL'),
             ],
 
             'short_description' => [
@@ -340,9 +316,13 @@ class ProductController extends Controller
                 'string',
             ],
 
+        ], [
+            'short_description.max' => 'Keep the short description to :max characters or fewer. Move extra details to Full Description.',
+            'images.*.image' => 'Choose a valid image for photo :position, such as a JPG, PNG or WebP file.',
+            'images.*.max' => 'Photo :position is too large. Choose an image of 5 MB or less.',
+            'images.*.uploaded' => 'Photo :position could not be uploaded. Try a smaller image.',
         ]);
     }
-
 
     private function prepareProductData(
         Request $request,
@@ -354,7 +334,6 @@ class ProductController extends Controller
             ?: Str::slug(
                 $data['name']
             );
-
 
         $data['manage_stock'] =
             $request->boolean(
@@ -381,7 +360,6 @@ class ProductController extends Controller
                 'status'
             );
 
-
         if ($request->has('pet_friendly')) {
 
             $data['pet_friendly'] =
@@ -394,16 +372,13 @@ class ProductController extends Controller
                 null;
         }
 
-
         unset(
             $data['images'],
             $data['variants']
         );
 
-
         return $data;
     }
-
 
     private function storeImages(
         Request $request,
@@ -414,29 +389,25 @@ class ProductController extends Controller
             return;
         }
 
-
         $hasPrimary =
             $product
-            ->images()
-            ->where(
-                'is_primary',
-                true
-            )
-            ->exists();
-
+                ->images()
+                ->where(
+                    'is_primary',
+                    true
+                )
+                ->exists();
 
         $sortOrder =
             (int) (
                 $product
-                ->images()
-                ->max('sort_order')
+                    ->images()
+                    ->max('sort_order')
                 ?? 0
             );
 
-
         foreach (
-            $request->file('images')
-            as $index => $image
+            $request->file('images') as $index => $image
         ) {
 
             $path =
@@ -445,22 +416,18 @@ class ProductController extends Controller
                     'public'
                 );
 
-
             $product
                 ->images()
                 ->create([
 
                     'image' => $path,
 
-                    'is_primary' =>
-                    ! $hasPrimary
+                    'is_primary' => ! $hasPrimary
                         && $index === 0,
 
-                    'sort_order' =>
-                    ++$sortOrder,
+                    'sort_order' => ++$sortOrder,
 
                 ]);
-
 
             if (
                 ! $hasPrimary
@@ -471,7 +438,6 @@ class ProductController extends Controller
         }
     }
 
-
     private function storeVariants(
         Request $request,
         Product $product
@@ -481,8 +447,7 @@ class ProductController extends Controller
             $request->input(
                 'variants',
                 []
-            )
-            as $variant
+            ) as $variant
         ) {
 
             if (
@@ -491,20 +456,16 @@ class ProductController extends Controller
                 continue;
             }
 
-
             $product
                 ->variants()
                 ->create([
 
-                    'name' =>
-                    $variant['name'],
+                    'name' => $variant['name'],
 
-                    'price' =>
-                    $variant['price']
+                    'price' => $variant['price']
                         ?? null,
 
-                    'stock_quantity' =>
-                    $variant['stock_quantity']
+                    'stock_quantity' => $variant['stock_quantity']
                         ?? 0,
 
                     'status' => true,
@@ -522,7 +483,6 @@ class ProductController extends Controller
             404
         );
 
-
         DB::transaction(function () use ($product, $image) {
 
             $product
@@ -531,12 +491,10 @@ class ProductController extends Controller
                     'is_primary' => false,
                 ]);
 
-
             $image->update([
                 'is_primary' => true,
             ]);
         });
-
 
         return back()->with(
             'success',
@@ -553,10 +511,8 @@ class ProductController extends Controller
             404
         );
 
-
         $wasPrimary =
             $image->is_primary;
-
 
         DB::transaction(function () use (
             $product,
@@ -569,19 +525,16 @@ class ProductController extends Controller
                     $image->image
                 );
 
-
             $image->delete();
-
 
             if ($wasPrimary) {
 
                 $nextImage =
                     $product
-                    ->images()
-                    ->orderBy('sort_order')
-                    ->orderBy('id')
-                    ->first();
-
+                        ->images()
+                        ->orderBy('sort_order')
+                        ->orderBy('id')
+                        ->first();
 
                 if ($nextImage) {
 
@@ -591,7 +544,6 @@ class ProductController extends Controller
                 }
             }
         });
-
 
         return back()->with(
             'success',
