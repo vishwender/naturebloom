@@ -29,7 +29,18 @@ class AppServiceProvider extends ServiceProvider
         config(['services.nursery' => array_replace(config('services.nursery'), $settings)]);
         View::composer('layouts.store', function (\Illuminate\View\View $view): void {
             $categories = $view->getData()['catalogue'] ?? $view->getData()['categories'] ?? Category::where('status', true)->orderBy('sort_order')->orderBy('name')->get();
+            $groups = $categories->whereNull('parent_id')->where('slug', '!=', 'garden-services')
+                ->sortBy('sort_order')
+                ->groupBy(fn (Category $category): string => match ($category->slug) {
+                    'flowering-plants' => 'Flowering Plants',
+                    'pots', 'pots-planters', 'pots-and-planters', 'pot-stands' => 'Pots & Planters',
+                    'garden-essentials', 'seeds', 'miniature-garden-pebbles' => 'Garden Essentials',
+                    default => 'Plants',
+                });
+
             $view->with('navigation', $categories);
+            $view->with('menuGroups', $groups);
+            $view->with('menuChildren', $categories->whereNotNull('parent_id')->sortBy('sort_order')->groupBy('parent_id'));
         });
     }
 }

@@ -14,20 +14,31 @@
 <a href="{{ route('cart.index') }}" aria-label="Shopping cart"><i data-lucide="shopping-cart"></i><span>Cart</span><b>{{ collect(session('cart',[]))->sum('quantity') }}</b></a>
 </div>
 <nav class="nb-nav nb-wrap" aria-label="Main">
-@foreach(['Plants'=>null,'Flowering Plants'=>'flowering-plants','Pots & Planters'=>'pots-planters','Garden Essentials'=>'garden-essentials'] as $label=>$slug)
-@php
-$parent = $slug ? $navigation->firstWhere('slug',$slug) : null;
-if($label === 'Pots & Planters') { $parent ??= $navigation->firstWhere('slug','pots-and-planters'); }
-$links = !$slug ? $navigation : ($parent ? $navigation->where('parent_id',$parent->id) : collect());
-@endphp
-@if($links->count())
-<details name="navigation"><summary>{{ $label }} <i data-lucide="chevron-down"></i></summary><div>
-<a href="{{ $parent ? route('shop.category',$parent->slug) : route('shop.index') }}">All {{ $label }}</a>
-@foreach($links as $link)<a href="{{ route('shop.category',$link->slug) }}">{{ $link->name }}</a>@endforeach
-</div></details>
-@else
-<a href="{{ $parent ? route('shop.category',$parent->slug) : route('shop.index',['q'=>$slug ? explode(' ',$label)[0] : '']) }}">{{ $label }}</a>
-@endif
+@foreach(['Plants', 'Flowering Plants', 'Pots & Planters', 'Garden Essentials'] as $label)
+    @php($roots = $menuGroups->get($label, collect()))
+    @if($roots->isEmpty())
+        @continue
+    @endif
+    @if($label !== 'Plants' && $roots->count() === 1 && $roots->first()->name === $label && !$menuChildren->has($roots->first()->id))
+        <a href="{{ route('shop.category', $roots->first()->slug) }}">{{ $label }}</a>
+    @else
+        <details name="navigation">
+            <summary>{{ $label }} <i data-lucide="chevron-down"></i></summary>
+            <div>
+                @if($label === 'Plants')
+                    <a href="{{ route('shop.index') }}">All Plants</a>
+                @endif
+                @foreach($roots as $root)
+                    <a href="{{ route('shop.category', $root->slug) }}">{{ $root->name === $label ? 'All '.$label : $root->name }}</a>
+                    @if($label !== 'Plants')
+                        @foreach($menuChildren->get($root->id, []) as $child)
+                            <a href="{{ route('shop.category', $child->slug) }}">{{ $child->name }}</a>
+                        @endforeach
+                    @endif
+                @endforeach
+            </div>
+        </details>
+    @endif
 @endforeach
 <a href="{{ route('home') }}#services">Garden Services</a>
 <a href="{{ route('about') }}">About Us</a>

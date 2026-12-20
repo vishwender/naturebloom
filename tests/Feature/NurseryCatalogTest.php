@@ -71,6 +71,35 @@ class NurseryCatalogTest extends TestCase
         $this->get($all)->assertOk()->assertSeeText('Petunia')->assertSeeText('Pink Rose');
     }
 
+    public function test_header_groups_the_live_pot_and_stand_branches_separately_from_plants(): void
+    {
+        $pots = Category::factory()->create(['name' => 'Pots', 'slug' => 'pots']);
+        $stands = Category::factory()->create(['name' => 'Pot Stands', 'slug' => 'pot-stands']);
+        Category::factory()->for($pots, 'parent')->create(['name' => 'Clay Pots']);
+        Category::factory()->for($stands, 'parent')->create(['name' => 'Steel Stands']);
+        Category::factory()->for($pots, 'parent')->create(['name' => 'Hidden Pots', 'status' => false]);
+        Category::factory()->create(['name' => 'Indoor Plants', 'slug' => 'indoor-plants']);
+        Category::factory()->create(['name' => 'Seeds', 'slug' => 'seeds']);
+        $flowers = Category::factory()->create(['name' => 'Flowering Plants', 'slug' => 'flowering-plants']);
+        Category::factory()->for($flowers, 'parent')->create(['name' => 'Seasonal Flowers']);
+
+        foreach (['/', '/shop', '/categories'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $menus = [];
+            foreach (HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll('.nb-nav details') as $menu) {
+                $label = trim($menu->querySelector('summary')->textContent);
+                foreach ($menu->querySelectorAll('a') as $link) {
+                    $menus[$label][] = trim($link->textContent);
+                }
+            }
+
+            $this->assertSame(['All Plants', 'Indoor Plants'], $menus['Plants']);
+            $this->assertEqualsCanonicalizing(['Pots', 'Clay Pots', 'Pot Stands', 'Steel Stands'], $menus['Pots & Planters']);
+            $this->assertSame(['All Flowering Plants', 'Seasonal Flowers'], $menus['Flowering Plants']);
+            $this->assertSame(['Seeds'], $menus['Garden Essentials']);
+        }
+    }
+
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
     {
         $this->seed(NurseryCatalogSeeder::class);
