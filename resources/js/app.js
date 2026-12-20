@@ -135,7 +135,7 @@ document.addEventListener('click', (event) => {
     }
 
 
-    input.value = quantity;
+    input.value = Math.min(Number(input.max), quantity);
 
 });
 

@@ -140,19 +140,24 @@
     gap: 7px;
 }
 
-.cart-quantity-form input {
-    width: 70px;
+.cart-quantity-form .quantity-selector {
+    width: 135px;
+    height: 46px;
+}
 
-    height: 37px;
+.cart-quantity-form .quantity-input {
+    width: 100%;
+    appearance: textfield;
+}
 
-    border:
-        1px
-        solid
-        var(--border);
+.cart-quantity-form .quantity-input::-webkit-inner-spin-button,
+.cart-quantity-form .quantity-input::-webkit-outer-spin-button {
+    appearance: none;
+}
 
-    border-radius: 7px;
-
-    text-align: center;
+.cart-quantity-form .quantity-selector :focus-visible {
+    outline: 2px solid var(--green-800);
+    outline-offset: -3px;
 }
 
 .cart-quantity-form button,

@@ -133,12 +133,20 @@
                                 @method('PATCH')
 
 
-                                <input
-                                    type="number"
-                                    name="quantity"
-                                    min="1"
-                                    max="99"
-                                    value="{{ $item['quantity'] }}">
+                                <div class="quantity-selector">
+                                    <button type="button" class="quantity-minus"
+                                        aria-label="Decrease quantity for {{ $item['name'] }}">−</button>
+                                    <input
+                                        class="quantity-input"
+                                        type="number"
+                                        name="quantity"
+                                        min="1"
+                                        max="99"
+                                        aria-label="Quantity for {{ $item['name'] }}"
+                                        value="{{ $item['quantity'] }}">
+                                    <button type="button" class="quantity-plus"
+                                        aria-label="Increase quantity for {{ $item['name'] }}">+</button>
+                                </div>
 
 
                                 <button
