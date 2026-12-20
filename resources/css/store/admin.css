@@ -1248,6 +1248,11 @@
     font-size: 13px;
 }
 
+#photo-previews,
+#empty-product-images {
+    margin: 16px 0 0;
+}
+
 #photo-previews[hidden],
 #empty-product-images[hidden] {
     display: none;
