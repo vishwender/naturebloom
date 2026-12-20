@@ -47,6 +47,30 @@ class NurseryCatalogTest extends TestCase
             ->assertSeeText('Boston Fern')->assertDontSeeText('Pink Rose');
     }
 
+    public function test_parent_categories_open_active_subcategories_before_products(): void
+    {
+        $parent = Category::factory()->create(['name' => 'Flowering Plants']);
+        $roses = Category::factory()->for($parent, 'parent')->create(['name' => 'Roses', 'sort_order' => 2]);
+        $lilies = Category::factory()->for($parent, 'parent')->create(['name' => 'Lilies', 'sort_order' => 1]);
+        Category::factory()->for($parent, 'parent')->create(['status' => false]);
+        Product::factory()->for($parent)->create(['name' => 'Petunia']);
+        Product::factory()->for($roses)->create(['name' => 'Pink Rose']);
+
+        $directory = $this->get(route('shop.categories'))->assertOk()->getContent();
+        $roots = HTMLDocument::createFromString($directory, LIBXML_NOERROR)->querySelectorAll('.nb-categories a');
+        $this->assertCount(1, $roots);
+        $this->assertSame(route('shop.category', $parent->slug), $roots->item(0)->getAttribute('href'));
+
+        $all = route('shop.index', ['category' => $parent->slug]);
+        $html = $this->get($roots->item(0)->getAttribute('href'))->assertOk()
+            ->assertSee($all)->assertDontSeeText('Petunia')->assertDontSeeText('Pink Rose')->getContent();
+        $children = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll('.nb-categories a');
+        $this->assertCount(2, $children);
+        $this->assertSame(route('shop.category', $lilies->slug), $children->item(0)->getAttribute('href'));
+        $this->get($children->item(1)->getAttribute('href'))->assertOk()->assertSeeText('Pink Rose')->assertDontSeeText('Petunia');
+        $this->get($all)->assertOk()->assertSeeText('Petunia')->assertSeeText('Pink Rose');
+    }
+
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
     {
         $this->seed(NurseryCatalogSeeder::class);

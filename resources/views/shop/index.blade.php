@@ -4,7 +4,13 @@
 @section('content')
 <div class="nb-wrap nb-list">
 <a href="{{ route('home') }}">Home</a> <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.index') }}">Shop</a>
-@if($category)<span aria-hidden="true">&gt;</span> <a href="{{ route('shop.categories') }}">All Categories</a> <span aria-hidden="true">&gt;</span> {{ $category->name }}@endif
+@if($category)
+    <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.categories') }}">All Categories</a>
+    @if($category->parent_id && ($parentCategory = $categories->firstWhere('id', $category->parent_id)))
+        <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.category', $parentCategory->slug) }}">{{ $parentCategory->name }}</a>
+    @endif
+    <span aria-hidden="true">&gt;</span> {{ $category->name }}
+@endif
 <h1>{{ $category?->name ?? 'Shop Plants' }}</h1>
 <p>{{ $category?->description }}</p>
 <div class="nb-browse">

@@ -12,14 +12,18 @@ class ShopController extends Controller
 {
     public function categories(): View
     {
-        $categories = Category::query()
+        $catalogue = Category::query()
             ->where('status', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->orderBy('id')
             ->get();
 
-        return view('shop.categories', compact('categories'));
+        return view('shop.categories', [
+            'catalogue' => $catalogue,
+            'tiles' => $catalogue->whereNull('parent_id'),
+            'parentCategory' => null,
+        ]);
     }
 
     public function category(Request $request, Category $category): View|RedirectResponse
@@ -32,6 +36,15 @@ class ShopController extends Controller
         }
 
         abort_unless($category->status, 404);
+
+        $children = $category->children()->where('status', true)->orderBy('name')->orderBy('id')->get();
+
+        if ($children->isNotEmpty()) {
+            return view('shop.categories', [
+                'tiles' => $children,
+                'parentCategory' => $category,
+            ]);
+        }
 
         return $this->index($request, $category);
     }
