@@ -23,6 +23,8 @@ class HomeController extends Controller
             ->where('status', true)
             ->orderByDesc('featured')
             ->orderBy('sort_order')
+            ->orderBy('name')
+            ->orderBy('id')
             ->get();
         $categories = $catalogue->where('featured', true);
 

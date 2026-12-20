@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -43,7 +45,39 @@ class CategoryController extends Controller
         $categories = $query->orderBy('sort_order')->orderBy('name')->orderBy('id')->paginate(20)->withQueryString();
         $parents = Category::query()->whereNull('parent_id')->orderBy('name')->pluck('name', 'id');
 
-        return view('admin.categories.index', compact('categories', 'parents'));
+        $featuredCategories = Category::query()
+            ->where('status', true)
+            ->where('featured', true)
+            ->orderBy('sort_order')->orderBy('name')->orderBy('id')
+            ->get(['id', 'name', 'sort_order']);
+
+        return view('admin.categories.index', compact('categories', 'parents', 'featuredCategories'));
+    }
+
+    public function updateFeaturedOrder(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'positions' => ['required', 'array'],
+            'positions.*' => ['required', 'integer', 'between:0,4294967295'],
+        ], [
+            'positions.*.between' => 'Enter a position between 0 and 4294967295.',
+        ]);
+
+        DB::transaction(function () use ($data): void {
+            $categories = Category::query()->where('status', true)->where('featured', true)
+                ->lockForUpdate()->get(['id', 'sort_order']);
+
+            foreach ($categories as $category) {
+                if (isset($data['positions'][$category->id])) {
+                    $category->sort_order = (int) $data['positions'][$category->id];
+                    if ($category->isDirty('sort_order')) {
+                        $category->save();
+                    }
+                }
+            }
+        });
+
+        return back()->with('success', 'Featured category order saved.');
     }
 
     public function create(Request $request): View

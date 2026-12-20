@@ -26,6 +26,30 @@
 
 </div>
 
+@if($featuredCategories->isNotEmpty())
+    <details class="admin-filter-panel" @if(old('positions') || $errors->has('positions.*')) open @endif>
+        <summary><strong>Arrange homepage categories ({{ $featuredCategories->count() }})</strong></summary>
+        <form method="POST" action="{{ route('admin.categories.featured.order') }}" class="admin-card-spacing">
+            @csrf
+            @method('PATCH')
+            <div class="admin-card-heading">
+                <p>Lower numbers appear first. Ties are sorted by name. This also updates each category’s Sort Order.</p>
+            </div>
+            <div class="admin-form-three">
+                @foreach($featuredCategories as $featuredCategory)
+                    <div class="admin-field">
+                        <label for="position-{{ $featuredCategory->id }}">{{ $featuredCategory->name }}</label>
+                        <input type="number" min="0" max="4294967295" required
+                            id="position-{{ $featuredCategory->id }}" name="positions[{{ $featuredCategory->id }}]"
+                            value="{{ old('positions.'.$featuredCategory->id, $featuredCategory->sort_order) }}">
+                    </div>
+                @endforeach
+            </div>
+            <button type="submit" class="btn btn-primary"><i data-lucide="save"></i> Save order</button>
+        </form>
+    </details>
+@endif
+
 <x-admin.catalog-filters :action="route('admin.categories.index')" search="Category name or slug">
     <select name="parent" aria-label="Category hierarchy" class="admin-filter-select">
         <option value="">All categories</option>

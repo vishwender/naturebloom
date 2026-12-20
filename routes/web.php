@@ -74,6 +74,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::patch('categories/featured/order', [AdminCategoryController::class, 'updateFeaturedOrder'])->name('categories.featured.order');
         Route::resource('categories', AdminCategoryController::class);
         Route::resource('products', AdminProductController::class);
         Route::patch('/products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])->name('products.images.primary');
