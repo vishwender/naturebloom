@@ -1746,3 +1746,331 @@
         grid-template-columns: 1.25fr 1fr 148px 128px 184px 190px;
     }
 }
+
+/* WhatsApp enquiries */
+.enquiry-panel {
+    container: enquiries / inline-size;
+}
+
+.enquiry-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #526459;
+}
+
+.enquiry-note svg,
+.enquiry-link svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: var(--green-900);
+}
+
+.enquiry-panel .admin-table-wrap {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.enquiry-panel tr:last-child td {
+    border-bottom: 0;
+}
+
+.enquiry-row td {
+    overflow-wrap: anywhere;
+}
+
+.enquiry-row .admin-table-secondary {
+    font-size: 12px;
+    color: #58685d;
+}
+
+.enquiry-item,
+.enquiry-status,
+.enquiry-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.enquiry-item + .enquiry-item {
+    margin-top: 6px;
+}
+
+.enquiry-item b {
+    padding: 2px 7px;
+    background: var(--sage-100);
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.enquiry-secondary {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--green-900);
+}
+
+.enquiry-secondary:hover {
+    background: var(--sage-100);
+}
+
+.enquiry-status :is(select, button) {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.enquiry-status select {
+    border: 1px solid transparent;
+    background: #fff1cb;
+    color: #765500;
+}
+
+.enquiry-status select:has([value="confirmed"]:checked) {
+    background: #e4eefc;
+    color: #305e9e;
+}
+
+.enquiry-status select:has([value="cancelled"]:checked) {
+    background: #fbe5e5;
+    color: #a62e2e;
+}
+
+.enquiry-link {
+    color: var(--green-900);
+    font-weight: 700;
+    font-size: 13px;
+    min-height: 36px;
+}
+
+.enquiry-link:hover {
+    text-decoration: underline;
+}
+
+@container enquiries (min-width: 900px) {
+    .enquiry-panel .admin-catalog-filters {
+        grid-template-columns: 1fr 200px 185px;
+    }
+
+    .enquiry-row td:first-child {
+        width: 225px;
+    }
+
+    .enquiry-row td:nth-child(2) {
+        width: 17%;
+    }
+
+    .enquiry-row td:nth-child(4) {
+        width: 225px;
+    }
+
+    .enquiry-row td:last-child {
+        width: 166px;
+    }
+}
+
+@container enquiries (max-width: 899px) {
+    .enquiry-panel :is(table, tbody, .enquiry-row) {
+        display: block;
+    }
+
+    .enquiry-panel thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+
+    .enquiry-row {
+        padding: 12px 16px;
+    }
+
+    .enquiry-row + .enquiry-row {
+        border-top: 1px solid var(--border);
+    }
+
+    .enquiry-row td {
+        display: grid;
+        grid-template-columns: 125px minmax(0, 1fr);
+        align-items: center;
+        padding: 7px 0;
+        border: 0;
+    }
+
+    .enquiry-row td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .enquiry-row td > * {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .enquiry-status :is(select, button) {
+        min-height: 44px;
+    }
+}
+
+@container enquiries (max-width: 410px) {
+    .enquiry-row td {
+        display: block;
+    }
+
+    .enquiry-row td::before {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .enquiry-status {
+        flex-wrap: wrap;
+    }
+}
+
+/* New orders and enquiry conversion */
+.order-editor {
+    container: order-editor / inline-size;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.order-editor .admin-card,
+.order-editor label {
+    min-width: 0;
+}
+
+.order-editor h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    font: 700 18px/1.4 var(--font-body);
+}
+
+.order-editor svg {
+    width: 19px;
+    height: 19px;
+}
+
+.order-editor h2 svg {
+    color: var(--green-700);
+}
+
+.order-reference {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    background: var(--sage-100);
+    color: var(--green-900);
+    border-radius: 8px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.order-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.order-wide {
+    grid-column: 1 / -1;
+}
+
+.order-editor :is(.admin-field, label) {
+    margin: 0;
+}
+
+.order-editor :is(input, select) {
+    display: block;
+    margin-top: 6px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.order-editor .nb-line + .nb-line {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.order-editor .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.order-editor [data-add] {
+    margin-top: 16px;
+    background: var(--sage-100);
+    color: var(--green-900);
+}
+
+.order-editor [data-add]:hover {
+    background: var(--sage-300);
+}
+
+.order-editor [data-remove] {
+    background: #fff2ef;
+    color: #a62e2e;
+}
+
+.order-editor [data-remove]:hover {
+    background: #fbe5e5;
+}
+
+.order-editor .nb-line:only-child [data-remove] {
+    display: none;
+}
+
+.order-editor .admin-form-actions {
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 18px;
+}
+
+.order-editor .admin-form-actions a {
+    border: 1px solid var(--border);
+    color: var(--green-900);
+}
+
+@container order-editor (max-width: 860px) {
+    .order-editor .admin-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@container order-editor (max-width: 690px) {
+    .order-editor .nb-line {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 12px;
+    }
+
+    .order-editor .nb-line label:first-child,
+    .order-editor [data-remove] {
+        grid-column: 1 / -1;
+    }
+}
+
+@container order-editor (max-width: 440px) {
+    .order-editor .order-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-editor .admin-form-actions {
+        flex-direction: column-reverse;
+    }
+}

@@ -10,7 +10,7 @@
 <a class="nb-logo" href="{{ route('home') }}"><img src="{{ asset('nature-bloom-logo.jpg') }}" width="58" height="58" alt=""><span>Nature Bloom<small>Flower Nursery</small><em>Bringing Nature Closer to You</em></span></a>
 <form action="{{ route('shop.index') }}" role="search"><input type="search" name="q" aria-label="Search products" placeholder="Search for plants, flowers, pots and more..." value="{{ is_string(request('q')) ? request('q') : '' }}"><button aria-label="Search"><i data-lucide="search"></i></button></form>
 <a class="nb-talk" target="_blank" rel="noopener noreferrer" href="{{ \App\Support\WhatsApp::chat() }}"><x-store.chat-icon/>Chat on<br>WhatsApp</a>
-<a href="{{ route(auth()->check() ? 'account.index':'login') }}" aria-label="Account"><i data-lucide="user-round"></i><span>Account</span></a>
+{{-- <a href="{{ route(auth()->check() ? 'account.index':'login') }}" aria-label="Account"><i data-lucide="user-round"></i><span>Account</span></a> --}}
 <a href="{{ route('cart.index') }}" aria-label="Shopping cart"><i data-lucide="shopping-cart"></i><span>Cart</span><b>{{ collect(session('cart',[]))->sum('quantity') }}</b></a>
 </div>
 <nav class="nb-nav nb-wrap" aria-label="Main">

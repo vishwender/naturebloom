@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CartEnquiry;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Support\WhatsApp;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class CartController extends Controller
 {
@@ -21,9 +24,35 @@ class CartController extends Controller
         $subtotal = collect($cart)->containsStrict('price', null)
             ? null
             : collect($cart)->sum(fn (array $item): float => $item['price'] * $item['quantity']);
-        $whatsappUrl = WhatsApp::cart($cart);
 
-        return view('cart.index', compact('cart', 'subtotal', 'whatsappUrl'));
+        return view('cart.index', compact('cart', 'subtotal'));
+    }
+
+    public function enquire(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'submission_id' => 'required|uuid',
+            'customer_name' => ['nullable', 'string', 'max:150', 'not_regex:/[\r\n]/'],
+            'phone' => ['nullable', 'digits:10'],
+        ]);
+        $items = collect($request->session()->get('cart', []))
+            ->map(fn (array $item): array => Arr::only($item, ['product_id', 'variant_id', 'name', 'variant_name', 'quantity']))
+            ->values()->all();
+        if (! $items) {
+            return to_route('cart.index')->withErrors(['cart' => 'Add products before requesting a quote.']);
+        }
+
+        $key = json_encode([$data, $items], JSON_THROW_ON_ERROR);
+        $enquiry = CartEnquiry::firstOrCreate([
+            'reference' => 'WA-'.strtoupper(substr(hash_hmac('sha256', $key, config('app.key')), 0, 16)),
+        ], [
+            'customer_name' => $data['customer_name'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'items' => $items,
+        ]);
+
+        return redirect()->away(WhatsApp::cart($enquiry))
+            ->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
     }
 
     public function store(Request $request)

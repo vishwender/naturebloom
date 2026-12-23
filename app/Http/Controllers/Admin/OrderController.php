@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\CartEnquiry;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -186,17 +187,25 @@ class OrderController extends Controller
         return back()->with('success', 'Details saved.');
     }
 
-    public function create(): View
+    public function create(?CartEnquiry $enquiry = null): View|RedirectResponse
     {
+        if ($enquiry && ! $enquiry->canConvert()) {
+            return to_route('admin.enquiries.index')->withErrors(['enquiry' => 'This enquiry is cancelled or already converted.']);
+        }
+
+        $lines = $enquiry ? collect($enquiry->items)->map(fn (array $item): array => [
+            'product' => $item['product_id'].':'.($item['variant_id'] ?? 0),
+            'quantity' => $item['quantity'],
+        ])->all() : [[]];
         $products = Product::where('status', true)->with(['variants' => fn ($query) => $query->where('status', true)])->orderBy('name')->get();
 
-        return view('admin.orders.create', compact('products'));
+        return view('admin.orders.create', compact('products', 'enquiry', 'lines'));
     }
 
-    public function store(Request $request, CreateOrder $creator): RedirectResponse
+    public function store(Request $request, CreateOrder $creator, ?CartEnquiry $enquiry = null): RedirectResponse
     {
         $data = $request->validate([
-            'source' => 'required|in:whatsapp,phone,walk-in',
+            'source' => $enquiry ? 'required|in:whatsapp' : 'required|in:whatsapp,phone,walk-in',
             'submission_id' => 'required|uuid',
             'customer_name' => 'required|string|max:150',
             'phone' => ['required', 'regex:/^\+?\d{10,13}$/'],
@@ -218,11 +227,25 @@ class OrderController extends Controller
         }
         unset($data['items']);
         $data['address_line1'] ??= 'Nursery Pickup';
-        $order = $creator->create([...$data,
+        $details = [...$data,
             'payment_method' => 'manual',
             'city' => '',
             'state' => '',
-            'postal_code' => ''], $cart);
+            'postal_code' => ''];
+        $order = DB::transaction(function () use ($creator, $details, $cart, $enquiry): Order {
+            if (! $enquiry) {
+                return $creator->create($details, $cart);
+            }
+            $locked = CartEnquiry::lockForUpdate()->findOrFail($enquiry->id);
+            if (! $locked->canConvert()) {
+                throw ValidationException::withMessages(['enquiry' => 'This enquiry is cancelled or already converted.']);
+            }
+            $order = $creator->create($details, $cart);
+            $locked->update(['order_id' => $order->id, 'status' => 'confirmed']);
+            $order->recordEvent('Converted from WhatsApp enquiry '.$locked->reference);
+
+            return $order;
+        }, 3);
 
         return to_route('admin.orders.show', $order);
     }

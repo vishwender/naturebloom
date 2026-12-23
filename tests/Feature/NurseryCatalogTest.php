@@ -8,6 +8,7 @@ use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NurseryCatalogTest extends TestCase
@@ -129,9 +130,10 @@ class NurseryCatalogTest extends TestCase
         $this->patch(route('cart.update', $plant->id.':0'), ['quantity' => 3])->assertSessionHasNoErrors();
         $this->get(route('cart.index'))->assertOk()
             ->assertSeeText('Send Cart on WhatsApp')
-            ->assertSee('https://wa.me/'.config('services.whatsapp.enquiry_number').'?text=')
-            ->assertSee(rawurlencode("Thyme × 3\n- Rose × 1"))
+            ->assertSee(route('cart.enquire'))
             ->assertSeeText('On request')->assertDontSeeText('₹0')->assertDontSeeText('Proceed to Checkout');
+        $redirect = $this->post(route('cart.enquire'), ['submission_id' => (string) Str::uuid()])->assertRedirect();
+        $this->assertStringContainsString(rawurlencode("Thyme × 3\n- Rose × 1"), $redirect->headers->get('Location'));
         $this->get(route('checkout.index'))->assertRedirect(route('cart.index'));
         $this->post(route('checkout.store'))->assertRedirect(route('cart.index'));
         $this->assertDatabaseCount('orders', 0);

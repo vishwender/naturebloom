@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\AccountController;
+// use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CartEnquiryController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -11,9 +12,9 @@ use App\Http\Controllers\Admin\StorefrontController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\CustomerAuthController;
+// use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\PasswordResetController;
+// use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RazorpayController;
 use App\Http\Controllers\RazorpayWebhookController;
@@ -84,6 +85,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/products/{product}/images/sort', [AdminProductController::class, 'sortImages'])->name('products.images.sort');
         Route::get('/storefront', [StorefrontController::class, 'edit'])->name('storefront.edit');
         Route::put('/storefront', [StorefrontController::class, 'update'])->name('storefront.update');
+        Route::get('/enquiries', [CartEnquiryController::class, 'index'])->name('enquiries.index');
+        Route::patch('/enquiries/{enquiry}', [CartEnquiryController::class, 'update'])->name('enquiries.update');
+        Route::get('/enquiries/{enquiry}/order', [AdminOrderController::class, 'create'])->name('enquiries.convert');
+        Route::post('/enquiries/{enquiry}/order', [AdminOrderController::class, 'store'])->name('enquiries.order');
         Route::get('/orders/create', [AdminOrderController::class, 'create'])->name('orders.create');
         Route::post('/orders', [AdminOrderController::class, 'store'])->name('orders.store');
         Route::patch('/orders/{order}', [AdminOrderController::class, 'update'])->name('orders.update');
@@ -96,6 +101,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/enquiry', [CartController::class, 'enquire'])->middleware('throttle:10,1')->name('cart.enquire');
 Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/cart/{key}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{key}', [CartController::class, 'destroy'])->name('cart.destroy');
@@ -107,6 +113,7 @@ Route::get('/payment/razorpay/{token}', [RazorpayController::class, 'pay'])->nam
 Route::post('/payment/razorpay/{token}/verify', [RazorpayController::class, 'verify'])->name('razorpay.verify');
 Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
 
+/* Customer accounts are temporarily disabled.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [CustomerAuthController::class, 'login'])->name('login');
     Route::post('/login', [CustomerAuthController::class, 'authenticate'])->middleware('throttle:6,1')->name('login.store');
@@ -124,3 +131,4 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/password', [AccountController::class, 'password'])->middleware('throttle:6,1')->name('account.password');
     Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('logout');
 });
+*/

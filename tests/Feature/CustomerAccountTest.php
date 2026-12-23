@@ -2,20 +2,36 @@
 
 namespace Tests\Feature;
 
-use App\Models\Order;
+// use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+// use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
+// use Illuminate\Support\Facades\Hash;
+// use Illuminate\Support\Facades\Notification;
+// use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_customer_accounts_are_unavailable(): void
+    {
+        $this->get(route('home'))->assertOk()->assertDontSee('aria-label="Account"', false);
+        $this->get('/login')->assertNotFound();
+        $this->get('/register')->assertNotFound();
+        $this->post('/register')->assertNotFound();
+        $this->get('/forgot-password')->assertNotFound();
+        $this->get('/account')->assertNotFound();
+    }
+
+    public function test_guest_admin_access_redirects_to_admin_login(): void
+    {
+        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+    }
+
+    /* Restore with the customer account routes.
     public function test_guests_can_view_authentication_forms(): void
     {
         $this->get(route('login'))->assertOk()->assertSee('Sign in');
@@ -65,12 +81,6 @@ class CustomerAccountTest extends TestCase
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'incorrect'])
             ->assertSessionHasErrors(['email' => 'Invalid email or password.']);
         $this->assertGuest();
-    }
-
-    public function test_guest_account_and_admin_pages_redirect_to_their_login_pages(): void
-    {
-        $this->get(route('account.index'))->assertRedirect(route('login'));
-        $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
     }
 
     public function test_order_history_only_shows_orders_owned_by_the_signed_in_user(): void
@@ -149,6 +159,7 @@ class CustomerAccountTest extends TestCase
         }
         $this->post(route('login.store'), ['email' => 'nobody@example.com', 'password' => 'wrong'])->assertStatus(429);
     }
+    */
 
     public function test_checkout_prefills_saved_address(): void
     {
@@ -196,7 +207,7 @@ class CustomerAccountTest extends TestCase
     public function test_customer_cannot_access_admin_login_or_management_pages(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->get(route('admin.login'))->assertRedirect(route('account.index'));
+        $this->actingAs($user)->get(route('admin.login'))->assertRedirect(route('home'));
         $this->get(route('admin.products.index'))->assertForbidden();
     }
 

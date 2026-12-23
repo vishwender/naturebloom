@@ -190,25 +190,47 @@
 
 
             <aside class="cart-summary">
-                <h2>Cart Summary</h2>
-                <div class="cart-summary-row">
-                    <span>Items</span>
-                    <strong>{{ collect($cart)->sum('quantity') }}</strong>
+                <div class="cart-summary-heading">
+                    <h2>Cart Summary</h2>
+                    <span>Items <strong>{{ collect($cart)->sum('quantity') }}</strong></span>
                 </div>
                 <div class="cart-summary-total">
                     <span>Subtotal</span>
                     <strong>{{ $subtotal === null ? 'On request' : '₹'.number_format($subtotal, 2) }}</strong>
                 </div>
-                <a class="section-link" href="{{ route('shipping') }}">Local delivery rates</a>
-                @foreach(config('services.delivery_zones') as $zone)
-                <p>{{ $zone['label'] }} — ₹{{ number_format($zone['charge']) }}</p>
-                @endforeach
-                <p>Nursery pickup is free.</p>
-                <p>Unit prices may vary by quantity. Send your cart to the nursery for a quote and availability confirmation.</p>
-                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary cart-checkout-button">
-                    Send Cart on WhatsApp
-                    <i data-lucide="arrow-right" aria-hidden="true"></i>
-                </a>
+                <div class="cart-rates">
+                    <a href="{{ route('shipping') }}">
+                        <i data-lucide="truck" aria-hidden="true"></i>
+                        Local delivery rates
+                        <i data-lucide="arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <dl>
+                        @foreach(config('services.delivery_zones') as $zone)
+                            <div>
+                                <dt>{{ $zone['label'] }}</dt>
+                                <dd>₹{{ number_format($zone['charge']) }}</dd>
+                            </div>
+                        @endforeach
+                        <div><dt>Nursery pickup</dt><dd>Free</dd></div>
+                    </dl>
+                </div>
+                <form method="post" action="{{ route('cart.enquire') }}" class="cart-quote">
+                    @csrf
+                    <input type="hidden" name="submission_id" value="{{ Str::uuid() }}">
+                    <div class="cart-contact">
+                        <label>Name <span>(optional)</span>
+                            <input name="customer_name" maxlength="150" autocomplete="name" placeholder="Your name" value="{{ old('customer_name') }}">
+                        </label>
+                        <label>Mobile <span>(optional)</span>
+                            <input type="tel" name="phone" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Mobile number" value="{{ old('phone') }}">
+                        </label>
+                    </div>
+                    <small>We save your cart and any contact details before opening WhatsApp. Tap Send there to confirm prices and availability with us.</small>
+                    <button type="submit" class="btn btn-primary cart-checkout-button">
+                        <x-store.chat-icon />
+                        Send Cart on WhatsApp
+                    </button>
+                </form>
                 @if($subtotal !== null)
                     <a href="{{ route('checkout.index') }}" class="continue-shopping">Proceed to Checkout</a>
                 @endif

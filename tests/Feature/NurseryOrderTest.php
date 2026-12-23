@@ -213,8 +213,9 @@ class NurseryOrderTest extends TestCase
         $cart = session('cart');
         $cart[array_key_first($cart)]['price'] = 1799;
         $this->withSession(['cart' => $cart])->get('/cart')->assertOk()
-            ->assertSee(rawurlencode($product->name.' (Large) × 4'))
             ->assertDontSee('₹1,799')->assertDontSee('₹7,196')->assertDontSee('Proceed to Checkout');
+        $redirect = $this->post(route('cart.enquire'), ['submission_id' => (string) Str::uuid()])->assertRedirect();
+        $this->assertStringContainsString(rawurlencode($product->name.' (Large) × 4'), $redirect->headers->get('Location'));
         $this->get('/checkout')->assertRedirect('/cart');
         $this->post('/checkout')->assertRedirect('/cart');
         $this->assertDatabaseCount('orders', 0);

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\CartEnquiry;
 use App\Models\Order;
 
 class WhatsApp
@@ -11,11 +12,16 @@ class WhatsApp
         return 'https://wa.me/'.config('services.whatsapp.enquiry_number').'?text='.rawurlencode($message ?? 'Hello Nature Bloom! I would like to know more about your plants and services.');
     }
 
-    /** @param array<string, array{name: string, variant_name: ?string, quantity: int}> $cart */
-    public static function cart(array $cart): string
+    public static function cart(CartEnquiry $enquiry): string
     {
-        $lines = ['Hello Nature Bloom! Please confirm availability and quote your unit prices for these quantities:', ''];
-        foreach ($cart as $item) {
+        $lines = ['Hello Nature Bloom! Please confirm availability and quote your unit prices for these quantities:', 'Enquiry ID: '.$enquiry->reference];
+        if ($enquiry->customer_name) {
+            $lines[] = 'Name: '.$enquiry->customer_name;
+        }
+        if ($enquiry->phone) {
+            $lines[] = 'Phone: '.$enquiry->phone;
+        }
+        foreach ($enquiry->items as $item) {
             $variant = $item['variant_name'] ? ' ('.$item['variant_name'].')' : '';
             $lines[] = "- {$item['name']}{$variant} × {$item['quantity']}";
         }
