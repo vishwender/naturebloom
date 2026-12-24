@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use Database\Seeders\ExoticPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -99,6 +101,26 @@ class NurseryCatalogTest extends TestCase
             $this->assertSame(['All Flowering Plants', 'Seasonal Flowers'], $menus['Flowering Plants']);
             $this->assertSame(['Seeds'], $menus['Garden Essentials']);
         }
+    }
+
+    public function test_exotic_plants_have_enquiry_prices_descriptions_and_primary_images(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(ExoticPlantSeeder::class);
+        $plants = Category::where('slug', 'exotic-rare-plants')->firstOrFail()->products;
+        $this->assertCount(8, $plants);
+
+        foreach ($plants as $plant) {
+            $this->assertTrue($plant->enquiry_only);
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
+        }
+
+        $plants->first()->update(['price' => 250]);
+        $this->seed(ExoticPlantSeeder::class);
+        $this->assertDatabaseCount('products', 8);
+        $this->assertDatabaseCount('product_images', 8);
+        $this->assertSame('250.00', $plants->first()->refresh()->price);
     }
 
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
