@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\ExoticPlantSeeder;
+use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Dom\HTMLDocument;
@@ -121,6 +122,35 @@ class NurseryCatalogTest extends TestCase
         $this->assertDatabaseCount('products', 8);
         $this->assertDatabaseCount('product_images', 8);
         $this->assertSame('250.00', $plants->first()->refresh()->price);
+    }
+
+    public function test_herb_import_completes_the_existing_catalog_and_preserves_edits(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(NurseryCatalogSeeder::class);
+        $this->seed(HerbPlantSeeder::class);
+
+        $plants = Category::where('slug', 'herbs-medicinal-plants')->firstOrFail()
+            ->products()->whereNotIn('slug', ['drumstick', 'lemon-grass'])->get();
+        $this->assertCount(20, $plants);
+        foreach ($plants as $plant) {
+            $this->assertTrue($plant->enquiry_only);
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
+        }
+
+        $thyme = $plants->firstWhere('slug', 'thyme');
+        $thyme->update(['price' => 125, 'short_description' => 'Nursery thyme']);
+        $disk->put('products/custom.jpg', 'custom photo');
+        $rosemary = $plants->firstWhere('slug', 'rosemary');
+        $rosemary->primaryImage->update(['image' => 'products/missing.jpg']);
+        $thyme->primaryImage->update(['image' => 'products/custom.jpg']);
+        $this->seed(HerbPlantSeeder::class);
+        $this->assertSame('125.00', $thyme->refresh()->price);
+        $this->assertSame('Nursery thyme', $thyme->short_description);
+        $this->assertSame('products/custom.jpg', $thyme->primaryImage->image);
+        $disk->assertExists($rosemary->refresh()->primaryImage->image);
+        $this->assertDatabaseCount('product_images', 20);
     }
 
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void

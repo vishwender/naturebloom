@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             NurseryCatalogSeeder::class,
             ExoticPlantSeeder::class,
+            HerbPlantSeeder::class,
         ]);
     }
 }
