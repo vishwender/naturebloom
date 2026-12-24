@@ -2222,3 +2222,140 @@
         flex-direction: column-reverse;
     }
 }
+
+.storefront-editor {
+    container-type: inline-size;
+    font-size: 14px;
+}
+
+.storefront-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    margin: -12px 0 8px;
+    background: #f5f7f4;
+}
+
+.storefront-toolbar .btn {
+    min-height: 42px;
+    padding: 0 15px;
+    font-size: 14px;
+}
+
+.storefront-columns,
+.storefront-columns > div {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 820px) {
+    .storefront-columns {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+}
+
+.storefront-editor .admin-card {
+    min-width: 0;
+    padding: clamp(16px, 2.4cqi, 25px);
+    box-shadow: 0 3px 10px #133c2605;
+}
+
+.storefront-editor h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    font-size: 18px;
+    letter-spacing: -.025em;
+}
+
+.storefront-editor h2 svg {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    background: #eaf5eb;
+    color: #267446;
+    border-radius: 10px;
+}
+
+.storefront-editor label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.storefront-editor label span {
+    float: right;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.storefront-editor p,
+.storefront-editor .admin-field small {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.storefront-editor p {
+    margin: 0 0 14px;
+}
+
+.storefront-editor .admin-field:last-child {
+    margin-bottom: 0;
+}
+
+.storefront-editor :is(input, textarea) {
+    min-width: 0;
+    scroll-margin-top: 115px;
+}
+
+.storefront-editor img {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+    height: auto;
+}
+
+.storefront-editor input[type=file] {
+    width: 100%;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.storefront-banner label {
+    margin-top: 16px;
+}
+
+.storefront-editor ::file-selector-button {
+    background: #eaf5eb;
+    color: #164832;
+    font-weight: 600;
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+@container (max-width: 400px) {
+    .storefront-toolbar .btn {
+        flex: auto;
+        font-size: 13px;
+        padding: 0 8px;
+    }
+
+    .storefront-editor .admin-field :is(input, textarea) {
+        font-size: 16px;
+    }
+}
