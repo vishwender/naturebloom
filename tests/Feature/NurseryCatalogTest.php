@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use Database\Seeders\AquaticPlantSeeder;
 use Database\Seeders\ExoticPlantSeeder;
 use Database\Seeders\FloweringPlantSeeder;
 use Database\Seeders\HerbPlantSeeder;
@@ -102,6 +103,25 @@ class NurseryCatalogTest extends TestCase
             $this->assertEqualsCanonicalizing(['Pots', 'Clay Pots', 'Pot Stands', 'Steel Stands'], $menus['Pots & Planters']);
             $this->assertSame(['All Flowering Plants', 'Seasonal Flowers'], $menus['Flowering Plants']);
             $this->assertSame(['Seeds'], $menus['Garden Essentials']);
+        }
+    }
+
+    public function test_aquatic_catalog_includes_both_bamboo_arrangements(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(AquaticPlantSeeder::class);
+        $this->seed(AquaticPlantSeeder::class);
+
+        $plants = Category::where('slug', 'aquatic-water-garden')->firstOrFail()->products;
+        $this->assertEqualsCanonicalizing([
+            'water-lettuce', 'water-hyacinth', 'water-lily', 'lotus',
+            'lucky-bamboo-2-layer', 'lucky-bamboo-3-layer', 'hydrilla',
+        ], $plants->pluck('slug')->all());
+
+        foreach ($plants as $plant) {
+            $this->assertTrue($plant->enquiry_only);
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
         }
     }
 
