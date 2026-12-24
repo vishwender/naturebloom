@@ -44,8 +44,21 @@ class CategoryController extends Controller
             }
         }
 
+        $showTree = ! $request->anyFilled(['parent', 'q', 'status', 'featured']);
+        if ($showTree) {
+            $branch = fn ($children) => $children->withCount('products')->with('parent.parent')->orderBy('name')->orderBy('id');
+            $query->whereNull('parent_id')->with(['children' => $branch, 'children.children' => $branch]);
+        }
+
         $categories = $query->orderBy('sort_order')->orderBy('name')->orderBy('id')->paginate(20)->withQueryString();
-        $parents = $this->parentOptions()->mapWithKeys(fn (Category $parent): array => [$parent->id => $parent->pathLabel()]);
+        $rows = $categories->getCollection();
+        if ($showTree) {
+            $rows = $rows->flatMap(fn (Category $root): array => [
+                $root,
+                ...$root->children->flatMap(fn (Category $child): array => [$child, ...$child->children]),
+            ]);
+        }
+        $parents = Category::adminOptions($this->parentOptions());
 
         $featuredCategories = Category::query()
             ->where('status', true)
@@ -53,7 +66,7 @@ class CategoryController extends Controller
             ->orderBy('sort_order')->orderBy('name')->orderBy('id')
             ->get(['id', 'name', 'sort_order']);
 
-        return view('admin.categories.index', compact('categories', 'parents', 'featuredCategories'));
+        return view('admin.categories.index', compact('categories', 'rows', 'parents', 'featuredCategories'));
     }
 
     public function updateFeaturedOrder(Request $request): RedirectResponse
@@ -87,6 +100,8 @@ class CategoryController extends Controller
         $parents = $this->parentOptions();
 
         $selectedParent = $parents->firstWhere('id', $request->integer('parent_id'));
+
+        $parents = Category::adminOptions($parents);
 
         return view(
             'admin.categories.create',
@@ -133,7 +148,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        $parents = $this->parentOptions($category);
+        $parents = Category::adminOptions($this->parentOptions($category));
 
         return view(
             'admin.categories.edit',
@@ -233,8 +248,7 @@ class CategoryController extends Controller
         return Category::with('parent.parent')->get()
             ->filter(fn (Category $parent): bool => count($parent->ancestors()) < $maxParentDepth
                 && ! $parent->is($category)
-                && (! $category || $parent->parent_id !== $category->id))
-            ->sortBy(fn (Category $parent): string => $parent->pathLabel());
+                && (! $category || $parent->parent_id !== $category->id));
     }
 
     private function validateCategory(

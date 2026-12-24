@@ -33,7 +33,7 @@ class ProductController extends Controller
             'stock' => ['nullable', 'in:in,low,out,untracked'],
         ]);
 
-        $query = Product::query()->with(['category', 'primaryImage']);
+        $query = Product::query()->with(['category.parent.parent', 'primaryImage']);
 
         if (isset($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
@@ -58,17 +58,14 @@ class ProductController extends Controller
         }
 
         $products = $query->latest()->orderByDesc('id')->paginate(20)->withQueryString();
-        $categories = Category::with('parent.parent')->get()->mapWithKeys(fn (Category $category): array => [$category->id => $category->pathLabel()])->sort();
+        $categories = Category::adminOptions(Category::with('parent.parent')->get());
 
         return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function create()
     {
-        $categories = Category::with('parent.parent')
-            ->where('status', true)
-            ->orderBy('name')
-            ->get();
+        $categories = Category::adminOptions(Category::with('parent.parent')->where('status', true)->get());
 
         return view(
             'admin.products.create',
@@ -125,11 +122,7 @@ class ProductController extends Controller
             'variants',
         ]);
 
-        $categories =
-            Category::with('parent.parent')
-                ->where('status', true)
-                ->orderBy('name')
-                ->get();
+        $categories = Category::adminOptions(Category::with('parent.parent')->where('status', true)->get());
 
         return view(
             'admin.products.edit',

@@ -88,13 +88,14 @@
 
             <tbody>
 
-                @forelse($categories as $category)
+                @forelse($rows as $category)
+                @php($depth = count($category->ancestors()))
 
                 <tr>
 
                     <td>
 
-                        <div class="admin-category-info">
+                        <div class="admin-category-info" data-depth="{{ $depth }}">
 
                             <div class="admin-category-thumb">
 

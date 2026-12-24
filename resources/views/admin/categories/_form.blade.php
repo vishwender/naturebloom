@@ -71,13 +71,13 @@ $category = $category ?? null;
                     None (top-level category)
                 </option>
 
-                @foreach($parents as $parent)
+                @foreach($parents as $parentId => $parentLabel)
 
                 <option
-                    value="{{ $parent->id }}"
-                    @selected(old('parent_id', $category?->parent_id ?? $selectedParent?->id ?? null) == $parent->id)>
+                    value="{{ $parentId }}"
+                    @selected(old('parent_id', $category?->parent_id ?? $selectedParent?->id ?? null) == $parentId)>
 
-                    {{ $parent->pathLabel() }}
+                    {{ $parentLabel }}
 
                 </option>
 

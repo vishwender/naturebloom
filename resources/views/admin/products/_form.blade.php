@@ -70,17 +70,17 @@ $product
                             Select Category
                         </option>
 
-                        @foreach($categories as $category)
+                        @foreach($categories as $categoryId => $categoryLabel)
 
                         <option
-                            value="{{ $category->id }}"
+                            value="{{ $categoryId }}"
                             @selected(
                             old( 'category_id' ,
                             $product?->category_id
-                            ) == $category->id
+                            ) == $categoryId
                             )>
 
-                            {{ $category->pathLabel() }}
+                            {{ $categoryLabel }}
 
                         </option>
 

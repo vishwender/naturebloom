@@ -117,7 +117,7 @@
 
 
                     <td>
-                        {{ $product->category?->name ?? '—' }}
+                        {{ $product->category?->pathLabel() ?? '—' }}
                     </td>
 
 

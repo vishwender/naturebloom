@@ -13,6 +13,31 @@ class AdminSubcategoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_category_table_and_product_form_keep_three_levels_together(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $root = Category::factory()->create(['name' => 'Flowers']);
+        $child = Category::factory()->for($root, 'parent')->create(['name' => 'Summer']);
+        $leaf = Category::factory()->for($child, 'parent')->create(['name' => 'Annuals']);
+        Category::factory()->create(['name' => 'Herbs', 'slug' => 'herbs']);
+        Category::factory()->create(['name' => 'Herbs', 'slug' => 'garden-herbs']);
+        $product = Product::factory()->for($leaf)->create();
+
+        $html = $this->get(route('admin.categories.index'))->assertOk()->getContent();
+        $rows = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelectorAll('.admin-category-info');
+        $this->assertCount(5, $rows);
+        foreach (['Flowers', 'Summer', 'Annuals'] as $level => $name) {
+            $this->assertSame((string) $level, $rows->item($level)->getAttribute('data-depth'));
+            $this->assertSame($name, trim($rows->item($level)->querySelector('strong')->textContent));
+        }
+
+        $html = $this->get(route('admin.products.edit', $product))->assertOk()
+            ->assertSeeTextInOrder(['Flowers › Summer', 'Flowers › Summer › Annuals', 'Herbs (herbs)'])
+            ->assertSeeText('Herbs (garden-herbs)')->getContent();
+        $selected = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('select[name="category_id"] option[selected]');
+        $this->assertSame((string) $leaf->id, $selected->getAttribute('value'));
+    }
+
     public function test_admin_can_reorder_all_homepage_categories_from_a_filtered_list(): void
     {
         $this->actingAs(User::factory()->create(['is_admin' => true]));
