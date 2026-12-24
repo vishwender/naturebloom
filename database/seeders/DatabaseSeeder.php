@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             NurseryCatalogSeeder::class,
             ExoticPlantSeeder::class,
             HerbPlantSeeder::class,
+            FloweringPlantSeeder::class,
         ]);
     }
 }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\ExoticPlantSeeder;
+use Database\Seeders\FloweringPlantSeeder;
 use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
@@ -151,6 +152,30 @@ class NurseryCatalogTest extends TestCase
         $this->assertSame('products/custom.jpg', $thyme->primaryImage->image);
         $disk->assertExists($rosemary->refresh()->primaryImage->image);
         $this->assertDatabaseCount('product_images', 20);
+    }
+
+    public function test_flowering_import_reuses_existing_products_and_preserves_prices(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(NurseryCatalogSeeder::class);
+        $rose = Product::where('slug', 'rose')->firstOrFail();
+        $rose->update(['price' => 250]);
+        $this->seed(FloweringPlantSeeder::class);
+        $this->seed(FloweringPlantSeeder::class);
+
+        $plants = Category::where('slug', 'flowering-plants')->firstOrFail()
+            ->products()->with('primaryImage')->whereHas('primaryImage')->get();
+        $this->assertCount(72, $plants);
+        $this->assertSame('Dahlia', $plants->firstWhere('slug', 'dhalia')->name);
+        $this->assertSame('250.00', $rose->refresh()->price);
+        $this->assertDatabaseCount('product_images', 72);
+        foreach ($plants as $plant) {
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
+            if (! $plant->is($rose)) {
+                $this->assertTrue($plant->enquiry_only);
+            }
+        }
     }
 
     public function test_import_preserves_existing_prices_and_groups_seasonal_flowers(): void
