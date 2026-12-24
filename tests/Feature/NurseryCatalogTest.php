@@ -185,10 +185,10 @@ class NurseryCatalogTest extends TestCase
 
         $plants = Category::where('slug', 'flowering-plants')->firstOrFail()
             ->products()->with('primaryImage')->whereHas('primaryImage')->get();
-        $this->assertCount(72, $plants);
+        $this->assertCount(81, $plants);
         $this->assertSame('Dahlia', $plants->firstWhere('slug', 'dhalia')->name);
         $this->assertSame('250.00', $rose->refresh()->price);
-        $this->assertDatabaseCount('product_images', 72);
+        $this->assertDatabaseCount('product_images', 81);
         foreach ($plants as $plant) {
             $this->assertNotEmpty($plant->short_description);
             $disk->assertExists($plant->primaryImage->image);
