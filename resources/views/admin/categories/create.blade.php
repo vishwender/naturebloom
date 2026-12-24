@@ -15,7 +15,7 @@
 
         <p>
             @if($selectedParent)
-                Add a subcategory under {{ $selectedParent->name }}.
+                Add a subcategory under {{ $selectedParent->pathLabel() }}.
             @else
                 Select a parent category to create a subcategory.
             @endif

@@ -80,7 +80,7 @@ $product
                             ) == $category->id
                             )>
 
-                            {{ $category->name }}
+                            {{ $category->pathLabel() }}
 
                         </option>
 

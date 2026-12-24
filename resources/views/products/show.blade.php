@@ -50,19 +50,10 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
 
 
             @if($product->category)
-
-            <span aria-hidden="true">&gt;</span>
-
-            <a
-                href="{{ route(
-                        'shop.category',
-                        $product->category
-                    ) }}">
-
-                {{ $product->category->name }}
-
-            </a>
-
+                @foreach([...$product->category->ancestors(), $product->category] as $crumb)
+                    <span aria-hidden="true">&gt;</span>
+                    <a href="{{ route('shop.category', $crumb->slug) }}">{{ $crumb->name }}</a>
+                @endforeach
             @endif
 
 

@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -22,7 +24,7 @@ class CategoryController extends Controller
             'parent' => ['nullable', 'string', 'regex:/^(root|children|[1-9][0-9]*)$/'],
         ]);
 
-        $query = Category::query()->with('parent')->withCount('products');
+        $query = Category::query()->with('parent.parent')->withCount('products');
 
         if (isset($filters['parent'])) {
             match ($filters['parent']) {
@@ -43,7 +45,7 @@ class CategoryController extends Controller
         }
 
         $categories = $query->orderBy('sort_order')->orderBy('name')->orderBy('id')->paginate(20)->withQueryString();
-        $parents = Category::query()->whereNull('parent_id')->orderBy('name')->pluck('name', 'id');
+        $parents = $this->parentOptions()->mapWithKeys(fn (Category $parent): array => [$parent->id => $parent->pathLabel()]);
 
         $featuredCategories = Category::query()
             ->where('status', true)
@@ -82,10 +84,7 @@ class CategoryController extends Controller
 
     public function create(Request $request): View
     {
-        $parents = Category::query()
-            ->whereNull('parent_id')
-            ->orderBy('name')
-            ->get();
+        $parents = $this->parentOptions();
 
         $selectedParent = $parents->firstWhere('id', $request->integer('parent_id'));
 
@@ -134,15 +133,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        $parents = Category::query()
-            ->whereNull('parent_id')
-            ->where(
-                'id',
-                '!=',
-                $category->id
-            )
-            ->orderBy('name')
-            ->get();
+        $parents = $this->parentOptions($category);
 
         return view(
             'admin.categories.edit',
@@ -229,6 +220,23 @@ class CategoryController extends Controller
             );
     }
 
+    /** @return Collection<int, Category> */
+    private function parentOptions(?Category $category = null): Collection
+    {
+        $hasChildren = $category?->children()->exists();
+        if ($hasChildren && $category->children()->has('children')->exists()) {
+            return collect();
+        }
+
+        $maxParentDepth = $hasChildren ? 1 : 2;
+
+        return Category::with('parent.parent')->get()
+            ->filter(fn (Category $parent): bool => count($parent->ancestors()) < $maxParentDepth
+                && ! $parent->is($category)
+                && (! $category || $parent->parent_id !== $category->id))
+            ->sortBy(fn (Category $parent): string => $parent->pathLabel());
+    }
+
     private function validateCategory(
         Request $request,
         ?Category $category = null
@@ -238,7 +246,8 @@ class CategoryController extends Controller
 
             'parent_id' => [
                 'nullable',
-                'exists:categories,id',
+                'integer',
+                Rule::in($this->parentOptions($category)->pluck('id')->all()),
             ],
 
             'name' => [
@@ -283,6 +292,8 @@ class CategoryController extends Controller
                 'string',
             ],
 
+        ], [
+            'parent_id.in' => 'Choose an available parent. A category cannot sit under itself or its descendants, and the entire branch must fit within three levels.',
         ]);
     }
 }

@@ -77,13 +77,15 @@ $category = $category ?? null;
                     value="{{ $parent->id }}"
                     @selected(old('parent_id', $category?->parent_id ?? $selectedParent?->id ?? null) == $parent->id)>
 
-                    {{ $parent->name }}
+                    {{ $parent->pathLabel() }}
 
                 </option>
 
                 @endforeach
 
             </select>
+
+            <small>Only parents that keep the entire branch within three levels are available.</small>
 
             @error('parent_id')
                 <small class="field-error">{{ $message }}</small>

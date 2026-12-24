@@ -6,9 +6,9 @@
 <a href="{{ route('home') }}">Home</a> <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.index') }}">Shop</a>
 @if($category)
     <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.categories') }}">All Categories</a>
-    @if($category->parent_id && ($parentCategory = $categories->firstWhere('id', $category->parent_id)))
+    @foreach($category->ancestors() as $parentCategory)
         <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.category', $parentCategory->slug) }}">{{ $parentCategory->name }}</a>
-    @endif
+    @endforeach
     <span aria-hidden="true">&gt;</span> {{ $category->name }}
 @endif
 <h1>{{ $category?->name ?? 'Shop Plants' }}</h1>
@@ -30,7 +30,7 @@
                 <select name="category">
                     <option value="">All categories</option>
                     @foreach($categories as $option)
-                        <option value="{{ $option->slug }}" @selected($option->id === $category?->id)>{{ $option->name }}</option>
+                        <option value="{{ $option->slug }}" @selected($option->id === $category?->id)>{{ $option->pathLabel() }}</option>
                     @endforeach
                 </select>
             </label>

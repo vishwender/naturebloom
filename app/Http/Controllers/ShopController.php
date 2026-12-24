@@ -58,7 +58,7 @@ class ShopController extends Controller
             'max' => 'nullable|numeric|min:0',
             'available' => 'nullable|boolean',
             'sort' => 'nullable|in:price_low,price_high,name,newest']);
-        $categories = Category::where('status', true)->orderBy('sort_order')->get();
+        $categories = Category::with('parent.parent')->where('status', true)->orderBy('sort_order')->get();
         if (config('services.quote_only')) {
             unset($filters['min'], $filters['max']);
             if (in_array($filters['sort'] ?? null, ['price_low', 'price_high'], true)) {
@@ -73,7 +73,9 @@ class ShopController extends Controller
         $products = Product::where('status', true)->with(['images', 'primaryImage',
             'variants' => $active]);
         if ($category) {
-            $products->whereIn('category_id', $categories->where('parent_id', $category->id)->pluck('id')->push($category->id));
+            $children = $categories->where('parent_id', $category->id)->pluck('id');
+            $grandchildren = $categories->whereIn('parent_id', $children)->pluck('id');
+            $products->whereIn('category_id', [$category->id, ...$children, ...$grandchildren]);
         }
         if ($request->filled('q')) {
             $term = '%'.trim($filters['q']).'%';

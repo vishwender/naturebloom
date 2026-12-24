@@ -27,6 +27,17 @@ class Category extends Model
         'status' => 'boolean',
     ];
 
+    /** @return list<Category> */
+    public function ancestors(): array
+    {
+        return array_values(array_filter([$this->parent?->parent, $this->parent]));
+    }
+
+    public function pathLabel(): string
+    {
+        return implode(' › ', [...array_column($this->ancestors(), 'name'), $this->name]);
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');

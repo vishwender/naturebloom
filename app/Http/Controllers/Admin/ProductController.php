@@ -58,14 +58,14 @@ class ProductController extends Controller
         }
 
         $products = $query->latest()->orderByDesc('id')->paginate(20)->withQueryString();
-        $categories = Category::query()->orderBy('name')->pluck('name', 'id');
+        $categories = Category::with('parent.parent')->get()->mapWithKeys(fn (Category $category): array => [$category->id => $category->pathLabel()])->sort();
 
         return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function create()
     {
-        $categories = Category::query()
+        $categories = Category::with('parent.parent')
             ->where('status', true)
             ->orderBy('name')
             ->get();
@@ -126,7 +126,7 @@ class ProductController extends Controller
         ]);
 
         $categories =
-            Category::query()
+            Category::with('parent.parent')
                 ->where('status', true)
                 ->orderBy('name')
                 ->get();

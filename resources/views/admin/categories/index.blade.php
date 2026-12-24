@@ -131,7 +131,7 @@
 
 
                     <td>
-                        {{ $category->parent?->name ?? '—' }}
+                        {{ $category->parent?->pathLabel() ?? '—' }}
                     </td>
 
 
@@ -187,7 +187,7 @@
 
                         <div class="admin-table-actions">
 
-                            @if($category->parent_id === null)
+                            @if(isset($parents[$category->id]))
                                 <a
                                     href="{{ route('admin.categories.create', ['parent_id' => $category->id]) }}"
                                     class="admin-action-button"

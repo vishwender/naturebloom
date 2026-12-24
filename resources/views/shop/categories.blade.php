@@ -5,6 +5,9 @@
     <a href="{{ route('home') }}">Home</a> <span aria-hidden="true">&gt;</span>
     @if($parentCategory)
         <a href="{{ route('shop.categories') }}">All Categories</a>
+        @foreach($parentCategory->ancestors() as $ancestor)
+            <span aria-hidden="true">&gt;</span> <a href="{{ route('shop.category', $ancestor->slug) }}">{{ $ancestor->name }}</a>
+        @endforeach
         <span aria-hidden="true">&gt;</span> {{ $parentCategory->name }}
     @else
         All Categories
