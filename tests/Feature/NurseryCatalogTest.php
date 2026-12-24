@@ -10,6 +10,7 @@ use Database\Seeders\FloweringPlantSeeder;
 use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
+use Database\Seeders\SucculentPlantSeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -103,6 +104,27 @@ class NurseryCatalogTest extends TestCase
             $this->assertEqualsCanonicalizing(['Pots', 'Clay Pots', 'Pot Stands', 'Steel Stands'], $menus['Pots & Planters']);
             $this->assertSame(['All Flowering Plants', 'Seasonal Flowers'], $menus['Flowering Plants']);
             $this->assertSame(['Seeds'], $menus['Garden Essentials']);
+        }
+    }
+
+    public function test_hanging_plants_use_the_existing_succulents_category(): void
+    {
+        $disk = Storage::fake('public');
+        $this->seed(NurseryCatalogSeeder::class);
+        $category = Category::where('slug', 'succulents-cacti')->firstOrFail();
+        $this->seed(SucculentPlantSeeder::class);
+        $this->seed(SucculentPlantSeeder::class);
+
+        $this->assertDatabaseMissing('categories', ['slug' => 'succulents-cactus']);
+        $plants = $category->products()->whereHas('primaryImage')->get();
+        $this->assertCount(35, $plants);
+        $this->assertDatabaseCount('product_images', 35);
+        $this->assertTrue($plants->contains('slug', 'spider-plant-hanging-basket'));
+        $this->assertSame('indoor-plants', Product::where('slug', 'spider-plant')->firstOrFail()->category->slug);
+        foreach ($plants as $plant) {
+            $this->assertTrue($plant->enquiry_only);
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
         }
     }
 

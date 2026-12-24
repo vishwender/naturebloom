@@ -13,10 +13,10 @@ use RuntimeException;
 abstract class PlantCatalogSeeder extends Seeder
 {
     /** @param array<string, string> $plants */
-    protected function seedPlants(string $categoryName, array $plants): void
+    protected function seedPlants(string $categoryName, array $plants, ?string $categorySlug = null): void
     {
-        DB::transaction(function () use ($categoryName, $plants): void {
-            $category = Category::firstOrCreate(['slug' => Str::slug($categoryName)], [
+        DB::transaction(function () use ($categoryName, $plants, $categorySlug): void {
+            $category = Category::firstOrCreate(['slug' => $categorySlug ?? Str::slug($categoryName)], [
                 'name' => $categoryName,
                 'status' => true,
             ]);
