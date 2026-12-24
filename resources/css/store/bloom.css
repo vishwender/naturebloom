@@ -1103,7 +1103,11 @@ body:has(.nb-top) {
     display: none;
 }
 
-.nb-pair,.nb-steps,.nb-browse {
+.nb-browse {
+    grid-template-columns: minmax(0,1fr);
+}
+
+.nb-pair,.nb-steps {
     grid-template-columns: clamp(210px, 19vw, 260px) minmax(0,1fr);
     align-items: start;
 }
