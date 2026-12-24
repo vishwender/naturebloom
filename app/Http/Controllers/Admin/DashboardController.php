@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         return view(
             'admin.dashboard',
@@ -34,12 +35,12 @@ class DashboardController extends Controller
                     )
                     ->count(),
 
+                'recentOrders' => Order::latest()->orderByDesc('id')->limit(5)
+                    ->get(['id', 'order_number', 'customer_name', 'status', 'created_at']),
+
                 'ordersCount' => Order::count(),
 
                 'pendingOrdersCount' => Order::whereIn('status', ['pending', 'awaiting_confirmation'])->count(),
-
-                'totalRevenue' => Order::whereNotIn('status', ['cancelled', 'awaiting_confirmation'])
-                    ->sum('total'),
             ]
         );
     }
