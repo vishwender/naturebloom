@@ -11,6 +11,7 @@ use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Database\Seeders\SucculentPlantSeeder;
+use Database\Seeders\SummerSeasonalPlantSeeder;
 use Database\Seeders\WinterSeasonalPlantSeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -195,6 +196,28 @@ class NurseryCatalogTest extends TestCase
         $this->assertSame('products/custom.jpg', $thyme->primaryImage->image);
         $disk->assertExists($rosemary->refresh()->primaryImage->image);
         $this->assertDatabaseCount('product_images', 20);
+    }
+
+    public function test_summer_import_reuses_existing_listings_and_preserves_winter_calendula(): void
+    {
+        $disk = Storage::fake('public');
+        $parent = Category::factory()->create(['slug' => 'flowering-plants']);
+        $summer = Category::factory()->for($parent, 'parent')->create(['slug' => 'summer-seasonal-flowering-plants-march-june']);
+        $zinnia = Product::factory()->for($parent)->create(['slug' => 'zinnia', 'price' => 125]);
+        $this->seed(WinterSeasonalPlantSeeder::class);
+
+        $this->seed(SummerSeasonalPlantSeeder::class);
+        $this->seed(SummerSeasonalPlantSeeder::class);
+
+        $plants = $summer->products()->with('primaryImage')->get();
+        $this->assertCount(26, $plants);
+        $this->assertTrue($plants->contains($zinnia));
+        $this->assertSame('125.00', $zinnia->refresh()->price);
+        $this->assertContains('calendula-early-summer', $plants->pluck('slug')->all());
+        $this->assertSame('winter-seasonal-flowering-plants-sep-march', Product::where('slug', 'calendula')->firstOrFail()->category->slug);
+        foreach ($plants as $plant) {
+            $disk->assertExists($plant->primaryImage->image);
+        }
     }
 
     public function test_winter_import_groups_all_plants_and_keeps_existing_prices(): void

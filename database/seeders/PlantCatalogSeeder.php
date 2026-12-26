@@ -12,10 +12,13 @@ use RuntimeException;
 
 abstract class PlantCatalogSeeder extends Seeder
 {
-    /** @param array<string, string> $plants */
-    protected function seedPlants(string $categoryName, array $plants, ?string $categorySlug = null): void
+    /**
+     * @param  array<string, string>  $plants
+     * @param  array<string, string>  $imageSources
+     */
+    protected function seedPlants(string $categoryName, array $plants, ?string $categorySlug = null, array $imageSources = []): void
     {
-        DB::transaction(function () use ($categoryName, $plants, $categorySlug): void {
+        DB::transaction(function () use ($categoryName, $plants, $categorySlug, $imageSources): void {
             $category = Category::firstOrCreate(['slug' => $categorySlug ?? Str::slug($categoryName)], [
                 'name' => $categoryName,
                 'status' => true,
@@ -48,7 +51,8 @@ abstract class PlantCatalogSeeder extends Seeder
                 }
 
                 $path = "products/{$slug}.webp";
-                if (! $disk->exists($path) && ! $disk->put($path, file_get_contents(__DIR__."/images/{$slug}.webp"))) {
+                $source = $imageSources[$slug] ?? $slug;
+                if (! $disk->exists($path) && ! $disk->put($path, file_get_contents(__DIR__."/images/{$source}.webp"))) {
                     throw new RuntimeException("Could not save image for {$name}.");
                 }
 

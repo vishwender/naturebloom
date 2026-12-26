@@ -6,7 +6,7 @@ use App\Models\Product;
 
 class FloweringPlantSeeder extends PlantCatalogSeeder
 {
-    private const PLANTS = [
+    public const SUMMER_PLANTS = [
         'Zinnia' => 'Zinnia (Zinnia elegans) is a cheerful annual with layers of brightly coloured petals arranged around a golden centre. Its sturdy stems hold the blooms high above the leaves, making them easy to cut for summer bouquets.',
         'Portulaca' => 'Portulaca (Portulaca grandiflora) is a low-growing succulent commonly known as Moss Rose. Its jewel-toned flowers open in sunshine above slender, fleshy leaves that spill over the edges of pots and rock gardens.',
         'Gomphrena' => 'Gomphrena (Gomphrena globosa) is a branching annual with rounded flower heads that resemble tiny clover blossoms. The papery bracts hold their colour beautifully when dried, making Globe Amaranth a favourite for everlasting arrangements.',
@@ -26,13 +26,16 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
         'Morning Glory' => 'Morning Glory (Ipomoea purpurea) is a quick-growing climber with heart-shaped leaves and silky funnel-shaped blooms. Its twining stems wind around trellises, opening fresh flowers in the morning light.',
         'Moonflower' => 'Moonflower (Ipomoea alba) is a twining vine with large white flowers that unfurl around dusk. Their soft fragrance and luminous petals make a delightful addition to a pergola or terrace enjoyed in the evening.',
         'Sweet Sultan' => 'Sweet Sultan (Centaurea moschata) is a fragrant annual with finely fringed petals gathered into soft, fluffy flower heads. Its delicate blooms sit on slender stems that lend a light texture to fresh arrangements.',
-        'Calendula' => 'Calendula (Calendula officinalis) is a bright annual also known as Pot Marigold. Rows of golden or orange petals surround a distinctive central disc and bring warm colour to pots in the cooler months.',
         'Ageratum' => 'Ageratum (Ageratum houstonianum) is a compact bedding plant with soft clusters of powder-blue or lilac flowers. Fine threads give each flower head a fluffy texture that contrasts with its broad, gently toothed leaves.',
         'Torenia' => 'Torenia (Torenia fournieri) is a compact flowering plant with two-toned, trumpet-shaped blooms and a bright yellow mark at the throat. Its rounded growth suits window boxes and sheltered balconies with gentle morning light.',
         'Rudbeckia' => 'Rudbeckia (Rudbeckia hirta) is a cheerful garden favourite commonly known as Black-eyed Susan. Golden rays surround a dark domed centre, giving each flower a bold outline against the textured green foliage.',
         'Coreopsis' => 'Coreopsis (Coreopsis tinctoria) is a delicate annual with finely divided leaves and branching flower stems. Golden petals marked with deep red near the centre create a lively display above the airy foliage.',
         'Nicotiana' => 'Nicotiana (Nicotiana alata) is an ornamental tobacco plant with slender tubes that open into five-pointed stars. The fragrant flowers are especially appealing in the evening beside a garden path or patio.',
         'Salvia' => 'Salvia (Salvia splendens) is an upright bedding plant with vivid scarlet flower spikes above deep green leaves. Closely spaced tubular blossoms give each spike a dense column of colour in sunny beds.',
+    ];
+
+    private const PLANTS = [
+        'Calendula' => 'Calendula (Calendula officinalis) is a bright annual also known as Pot Marigold. Rows of golden or orange petals surround a distinctive central disc and bring warm colour to pots in the cooler months.',
         'Hibiscus' => 'Hibiscus (Hibiscus rosa-sinensis) is a tropical shrub known as Gudhal, with broad petals and a distinctive central column of stamens. Its large flowers stand out against a backdrop of glossy, toothed leaves.',
         'Bougainvillea' => 'Bougainvillea (Bougainvillea glabra) is a vigorous climber with colourful, paper-thin bracts surrounding tiny pale flowers. Its long branches can be trained across sunny walls and gateways to form sweeping curtains of colour.',
         'Rose' => 'Rose (Rosa) is a classic flowering shrub with layered petals that unfold from tightly furled buds. Its graceful blooms and deep green foliage make it a favourite for garden borders and cut arrangements.',
@@ -92,7 +95,7 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
 
     public function run(): void
     {
-        $this->seedPlants('Flowering Plants', self::PLANTS);
+        $this->seedPlants('Flowering Plants', self::SUMMER_PLANTS + self::PLANTS);
 
         Product::where('slug', 'dhalia')->where('name', 'Dhalia')->update(['name' => 'Dahlia']);
     }

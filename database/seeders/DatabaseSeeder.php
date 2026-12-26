@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             HerbPlantSeeder::class,
             FloweringPlantSeeder::class,
             WinterSeasonalPlantSeeder::class,
+            SummerSeasonalPlantSeeder::class,
             AquaticPlantSeeder::class,
             SucculentPlantSeeder::class,
         ]);
