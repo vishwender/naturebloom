@@ -218,6 +218,23 @@ class NurseryCatalogTest extends TestCase
         }
     }
 
+    public function test_winter_import_reuses_the_existing_category_and_moves_previous_listings(): void
+    {
+        Storage::fake('public');
+        $parent = Category::factory()->create(['slug' => 'flowering-plants']);
+        $winter = Category::factory()->for($parent, 'parent')->create(['slug' => 'winter-seasonal-flowering-plants-sep-march']);
+        $previous = Category::factory()->for($parent, 'parent')->create(['slug' => 'winter-seasonal-plants']);
+        $petunia = Product::factory()->for($previous)->create(['slug' => 'petunia']);
+        $starPetunia = Product::factory()->for($parent)->create(['slug' => 'star-petunia']);
+
+        $this->seed(WinterSeasonalPlantSeeder::class);
+
+        $this->assertModelMissing($previous);
+        $this->assertSame($winter->id, $petunia->refresh()->category_id);
+        $this->assertSame($winter->id, $starPetunia->refresh()->category_id);
+        $this->assertSame(28, $winter->products()->count());
+    }
+
     public function test_flowering_import_reuses_existing_products_and_preserves_prices(): void
     {
         $disk = Storage::fake('public');

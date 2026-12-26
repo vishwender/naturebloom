@@ -52,7 +52,16 @@ class WinterSeasonalPlantSeeder extends PlantCatalogSeeder
             ]);
 
             $slugs = array_map(fn (string $name): string => Str::slug($name), array_keys(self::PLANTS));
+            $slugs[] = 'star-petunia';
             $parent->products()->whereIn('slug', $slugs)->update(['category_id' => $winter->id]);
+
+            $previous = $parent->children()->where('slug', 'winter-seasonal-plants')->first();
+            if ($previous) {
+                $previous->products()->whereIn('slug', $slugs)->update(['category_id' => $winter->id]);
+                if (! $previous->products()->exists() && ! $previous->children()->exists()) {
+                    $previous->delete();
+                }
+            }
 
             $this->seedPlants($winter->name, self::PLANTS, $winter->slug);
         });
