@@ -11,6 +11,7 @@ use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Database\Seeders\SucculentPlantSeeder;
+use Database\Seeders\WinterSeasonalPlantSeeder;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -194,6 +195,27 @@ class NurseryCatalogTest extends TestCase
         $this->assertSame('products/custom.jpg', $thyme->primaryImage->image);
         $disk->assertExists($rosemary->refresh()->primaryImage->image);
         $this->assertDatabaseCount('product_images', 20);
+    }
+
+    public function test_winter_import_groups_all_plants_and_keeps_existing_prices(): void
+    {
+        $disk = Storage::fake('public');
+        $parent = Category::factory()->create(['slug' => 'flowering-plants']);
+        $pansy = Product::factory()->for($parent)->create(['slug' => 'pansy', 'name' => 'Pansy', 'price' => 150]);
+
+        $this->seed(WinterSeasonalPlantSeeder::class);
+        $this->seed(WinterSeasonalPlantSeeder::class);
+
+        $winter = $parent->children()->where('slug', 'winter-seasonal-plants')->firstOrFail();
+        $plants = $winter->products()->with('primaryImage')->get();
+        $this->assertCount(27, $plants);
+        $this->assertTrue($plants->contains($pansy));
+        $this->assertSame('150.00', $pansy->refresh()->price);
+        $this->assertDatabaseCount('product_images', 27);
+        foreach ($plants as $plant) {
+            $this->assertNotEmpty($plant->short_description);
+            $disk->assertExists($plant->primaryImage->image);
+        }
     }
 
     public function test_flowering_import_reuses_existing_products_and_preserves_prices(): void
