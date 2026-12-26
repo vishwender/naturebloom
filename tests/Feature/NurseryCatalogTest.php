@@ -206,7 +206,7 @@ class NurseryCatalogTest extends TestCase
         $this->seed(WinterSeasonalPlantSeeder::class);
         $this->seed(WinterSeasonalPlantSeeder::class);
 
-        $winter = $parent->children()->where('slug', 'winter-seasonal-plants')->firstOrFail();
+        $winter = $parent->children()->where('slug', 'winter-seasonal-flowering-plants-sep-march')->firstOrFail();
         $plants = $winter->products()->with('primaryImage')->get();
         $this->assertCount(27, $plants);
         $this->assertTrue($plants->contains($pansy));

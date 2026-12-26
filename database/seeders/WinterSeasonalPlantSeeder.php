@@ -45,8 +45,8 @@ class WinterSeasonalPlantSeeder extends PlantCatalogSeeder
                 'name' => 'Flowering Plants',
                 'status' => true,
             ]);
-            $winter = Category::firstOrCreate(['slug' => 'winter-seasonal-plants'], [
-                'name' => 'Winter Seasonal Plants',
+            $winter = Category::firstOrCreate(['slug' => 'winter-seasonal-flowering-plants-sep-march'], [
+                'name' => 'Winter Seasonal Flowering Plants (Sep-March)',
                 'parent_id' => $parent->id,
                 'status' => true,
             ]);
