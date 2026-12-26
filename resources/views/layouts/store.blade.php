@@ -19,6 +19,7 @@
         name="description"
         content="@yield('description', 'Plants, pots and gardening essentials from your local nursery.')">
 
+    <link rel="sitemap" type="application/xml" href="{{ route('sitemap') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:title" content="@yield('title', 'Nature Bloom Flower Nursery')">
     <meta property="og:description" content="@yield('description', 'Plants, flowers and garden essentials in Dharamshala')">
