@@ -218,7 +218,7 @@ class NurseryCatalogTest extends TestCase
         $this->assertContains('lupin-perennial', $plants->pluck('slug')->all());
         $this->assertSame('winter-seasonal-flowering-plants-sep-march', Product::where('slug', 'lupin')->firstOrFail()->category->slug);
         $this->assertContains('Dahlia', $plants->pluck('name')->all());
-        $this->assertSame(26, Category::where('slug', 'summer-seasonal-flowering-plants-march-june')->firstOrFail()->products()->count());
+        $this->assertSame(34, Category::where('slug', 'summer-seasonal-flowering-plants-march-june')->firstOrFail()->products()->count());
         foreach ($plants as $plant) {
             $disk->assertExists($plant->primaryImage->image);
         }
@@ -236,7 +236,10 @@ class NurseryCatalogTest extends TestCase
         $this->seed(SummerSeasonalPlantSeeder::class);
 
         $plants = $summer->products()->with('primaryImage')->get();
-        $this->assertCount(26, $plants);
+        $this->assertCount(34, $plants);
+        foreach (['asiatic-lily', 'oriental-lily', 'gladiolus', 'dahlia-summer', 'canna-lily', 'tuberous-begonia', 'calla-lily', 'rain-lily'] as $slug) {
+            $this->assertTrue($plants->contains('slug', $slug), $slug);
+        }
         $this->assertTrue($plants->contains($zinnia));
         $this->assertSame('125.00', $zinnia->refresh()->price);
         $this->assertContains('calendula-early-summer', $plants->pluck('slug')->all());

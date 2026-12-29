@@ -32,6 +32,13 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
         'Coreopsis' => 'Coreopsis (Coreopsis tinctoria) is a delicate annual with finely divided leaves and branching flower stems. Golden petals marked with deep red near the centre create a lively display above the airy foliage.',
         'Nicotiana' => 'Nicotiana (Nicotiana alata) is an ornamental tobacco plant with slender tubes that open into five-pointed stars. The fragrant flowers are especially appealing in the evening beside a garden path or patio.',
         'Salvia' => 'Salvia (Salvia splendens) is an upright bedding plant with vivid scarlet flower spikes above deep green leaves. Closely spaced tubular blossoms give each spike a dense column of colour in sunny beds.',
+        'Asiatic Lily' => 'Asiatic Lily (Lilium) is an upright flowering bulb with bold, star-shaped blooms and prominent stamens. Several buds open in succession near the top of each leafy stem, creating an elegant display for fresh bouquets.',
+        'Oriental Lily' => 'Oriental Lily (Lilium) is prized for its large, fragrant blooms with gently curling petals. Fine speckles and contrasting edges give each flower an intricate pattern, especially striking in a vase or beside a garden path.',
+        'Gladiolus' => 'Gladiolus is a striking flowering plant with sword-shaped leaves and tall spikes of ruffled blooms. The flowers open from the base upwards, adding height to garden borders and making a dramatic centrepiece in a tall vase.',
+        'Canna Lily' => 'Canna Lily (Canna) is a bold tropical plant with broad, paddle-shaped leaves and upright clusters of vivid flowers. Its orange and scarlet blooms rise above the foliage, adding height and colour to sunny garden beds.',
+        'Tuberous Begonia' => 'Tuberous Begonia (Begonia × tuberhybrida) produces full, rose-like flowers with layers of gently ruffled petals. The large blooms stand out against dark, angular leaves and bring warm colour to pots on a shaded balcony.',
+        'Calla Lily' => 'Calla Lily (Zantedeschia) features a smooth, sculpted spathe that curls around a slender golden flower spike. Its elegant silhouette and arrow-shaped leaves make it a favourite for patio planters and simple floral arrangements.',
+        'Rain Lily' => 'Rain Lily (Zephyranthes) forms neat clumps of narrow, grass-like leaves. A shower of rain often brings a flush of delicate star-shaped blooms on slender stems, creating a carpet of colour along garden paths.',
     ];
 
     private const PLANTS = [
@@ -85,18 +92,11 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
         'Tulip' => 'Tulip (Tulipa) is a spring-flowering bulb with smooth, cup-shaped blooms held on upright stems. Broad, blue-green leaves frame the flowers, making a group of tulips especially striking in a low planter.',
         'Hyacinth' => 'Hyacinth (Hyacinthus orientalis) is a fragrant bulb with a dense spike of small, curled flowers. The waxy blossoms open above fleshy green leaves and bring a rich perfume to a windowsill or patio.',
         'Daffodil' => 'Daffodil (Narcissus) is a cheerful bulb with a distinctive central trumpet framed by six spreading petals. Its golden and cream flowers rise above narrow leaves to brighten cool-season containers and borders.',
-        'Asiatic Lily' => 'Asiatic Lily (Lilium) is an upright flowering bulb with bold, star-shaped blooms and prominent stamens. Several buds open in succession near the top of each leafy stem, creating an elegant display for fresh bouquets.',
         'Ranunculus' => 'Ranunculus (Ranunculus asiaticus) is a cool-season favourite with layers of tissue-thin petals arranged in tight circles. Rounded buds gradually unfold into full, rose-like blooms above finely cut green foliage.',
         'Anemone' => 'Anemone (Anemone coronaria) is a colourful flowering plant with silky petals surrounding a striking dark centre. The open, poppy-like flowers stand on slender stems above a low mound of finely divided leaves.',
         'Freesia' => 'Freesia is a fragrant flowering plant with slender leaves and arching sprays of trumpet-shaped blooms. The buds open one after another along one side of each stem, giving fresh bouquets a graceful curve and a sweet perfume.',
         'Dwarf Iris' => 'Dwarf Iris (Iris reticulata) is a compact bulb with rich violet petals and delicate yellow markings. Its flowers appear close to the ground in late winter, bringing early colour to shallow pots and rock gardens.',
-        'Gladiolus' => 'Gladiolus is a striking flowering plant with sword-shaped leaves and tall spikes of ruffled blooms. The flowers open from the base upwards, adding height to garden borders and making a dramatic centrepiece in a tall vase.',
         'Cyclamen' => 'Cyclamen (Cyclamen persicum) has heart-shaped leaves patterned with silvery markings. Slender stems lift pink blooms above the foliage, with petals that sweep upwards like the wings of a butterfly.',
-        'Tuberous Begonia' => 'Tuberous Begonia (Begonia × tuberhybrida) produces full, rose-like flowers with layers of gently ruffled petals. The large blooms stand out against dark, angular leaves and bring warm colour to pots on a shaded balcony.',
-        'Oriental Lily' => 'Oriental Lily (Lilium) is prized for its large, fragrant blooms with gently curling petals. Fine speckles and contrasting edges give each flower an intricate pattern, especially striking in a vase or beside a garden path.',
-        'Canna Lily' => 'Canna Lily (Canna) is a bold tropical plant with broad, paddle-shaped leaves and upright clusters of vivid flowers. Its orange and scarlet blooms rise above the foliage, adding height and colour to sunny garden beds.',
-        'Calla Lily' => 'Calla Lily (Zantedeschia) features a smooth, sculpted spathe that curls around a slender golden flower spike. Its elegant silhouette and arrow-shaped leaves make it a favourite for patio planters and simple floral arrangements.',
-        'Rain Lily' => 'Rain Lily (Zephyranthes) forms neat clumps of narrow, grass-like leaves. A shower of rain often brings a flush of delicate star-shaped blooms on slender stems, creating a carpet of colour along garden paths.',
     ];
 
     public function run(): void
