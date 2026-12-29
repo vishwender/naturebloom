@@ -260,10 +260,13 @@ class NurseryCatalogTest extends TestCase
 
         $winter = $parent->children()->where('slug', 'winter-seasonal-flowering-plants-sep-march')->firstOrFail();
         $plants = $winter->products()->with('primaryImage')->get();
-        $this->assertCount(27, $plants);
+        $this->assertCount(39, $plants);
+        foreach (['tulip', 'hyacinth', 'daffodil', 'asiatic-lily-winter', 'ranunculus', 'anemone', 'freesia', 'dwarf-iris', 'gladiolus-winter', 'dahlia-winter', 'cyclamen', 'tuberous-begonia-winter'] as $slug) {
+            $this->assertTrue($plants->contains('slug', $slug), $slug);
+        }
         $this->assertTrue($plants->contains($pansy));
         $this->assertSame('150.00', $pansy->refresh()->price);
-        $this->assertDatabaseCount('product_images', 27);
+        $this->assertDatabaseCount('product_images', 39);
         foreach ($plants as $plant) {
             $this->assertNotEmpty($plant->short_description);
             $disk->assertExists($plant->primaryImage->image);
@@ -284,7 +287,7 @@ class NurseryCatalogTest extends TestCase
         $this->assertModelMissing($previous);
         $this->assertSame($winter->id, $petunia->refresh()->category_id);
         $this->assertSame($winter->id, $starPetunia->refresh()->category_id);
-        $this->assertSame(28, $winter->products()->count());
+        $this->assertSame(40, $winter->products()->count());
     }
 
     public function test_flowering_import_reuses_existing_products_and_preserves_prices(): void

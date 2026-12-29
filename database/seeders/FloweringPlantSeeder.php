@@ -89,6 +89,9 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
         'Flaming Glory Bower' => 'Flaming Glory Bower (Clerodendrum splendens) is a tropical climber with large, richly textured leaves and rounded clusters of scarlet flowers. Long stamens project beyond the petals, giving the blooms a delicate, whiskered outline.',
         'Red Jade Vine' => 'Red Jade Vine (Mucuna bennettii) is a tropical climber with spectacular hanging clusters of curved scarlet flowers. The claw-shaped blooms overlap along long stems, creating a dramatic display beneath a strong overhead support.',
         'Japanese Honeysuckle' => 'Japanese Honeysuckle (Lonicera japonica) is a twining climber with pairs of slender, sweetly scented flowers. The blooms open white and gradually turn creamy yellow, giving the leafy stems a two-toned appearance.',
+    ];
+
+    public const WINTER_PLANTS = [
         'Tulip' => 'Tulip (Tulipa) is a spring-flowering bulb with smooth, cup-shaped blooms held on upright stems. Broad, blue-green leaves frame the flowers, making a group of tulips especially striking in a low planter.',
         'Hyacinth' => 'Hyacinth (Hyacinthus orientalis) is a fragrant bulb with a dense spike of small, curled flowers. The waxy blossoms open above fleshy green leaves and bring a rich perfume to a windowsill or patio.',
         'Daffodil' => 'Daffodil (Narcissus) is a cheerful bulb with a distinctive central trumpet framed by six spreading petals. Its golden and cream flowers rise above narrow leaves to brighten cool-season containers and borders.',
@@ -101,7 +104,7 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
 
     public function run(): void
     {
-        $this->seedPlants('Flowering Plants', self::SUMMER_PLANTS + self::PLANTS + self::PERENNIAL_PLANTS + self::OTHER_PLANTS);
+        $this->seedPlants('Flowering Plants', self::SUMMER_PLANTS + self::PLANTS + self::PERENNIAL_PLANTS + self::OTHER_PLANTS + self::WINTER_PLANTS);
 
         Product::where('slug', 'dhalia')->where('name', 'Dhalia')->update(['name' => 'Dahlia']);
     }

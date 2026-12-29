@@ -36,7 +36,11 @@ class WinterSeasonalPlantSeeder extends PlantCatalogSeeder
         'Mignonette' => 'Mignonette (Reseda odorata) produces slender spikes of tiny greenish flowers prized for their sweet scent.',
         'Annual Chrysanthemum' => 'Annual Chrysanthemum bears open daisy-like blooms with colourful rings around a central disc.',
         'Ornamental Cabbage' => 'Ornamental Cabbage (Brassica oleracea) forms large rosettes with pink, purple or creamy centres in cool weather.',
-    ];
+        'Asiatic Lily (Winter)' => FloweringPlantSeeder::SUMMER_PLANTS['Asiatic Lily'],
+        'Gladiolus (Winter)' => FloweringPlantSeeder::SUMMER_PLANTS['Gladiolus'],
+        'Dahlia (Winter)' => FloweringPlantSeeder::PERENNIAL_PLANTS['Dhalia'],
+        'Tuberous Begonia (Winter)' => FloweringPlantSeeder::SUMMER_PLANTS['Tuberous Begonia'],
+    ] + FloweringPlantSeeder::WINTER_PLANTS;
 
     public function run(): void
     {
@@ -63,7 +67,12 @@ class WinterSeasonalPlantSeeder extends PlantCatalogSeeder
                 }
             }
 
-            $this->seedPlants($winter->name, self::PLANTS, $winter->slug);
+            $this->seedPlants($winter->name, self::PLANTS, $winter->slug, [
+                'asiatic-lily-winter' => 'asiatic-lily',
+                'gladiolus-winter' => 'gladiolus',
+                'dahlia-winter' => 'dhalia',
+                'tuberous-begonia-winter' => 'tuberous-begonia',
+            ]);
         });
     }
 }
