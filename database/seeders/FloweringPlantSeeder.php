@@ -36,6 +36,9 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
 
     private const PLANTS = [
         'Calendula' => 'Calendula (Calendula officinalis) is a bright annual also known as Pot Marigold. Rows of golden or orange petals surround a distinctive central disc and bring warm colour to pots in the cooler months.',
+    ];
+
+    public const PERENNIAL_PLANTS = [
         'Hibiscus' => 'Hibiscus (Hibiscus rosa-sinensis) is a tropical shrub known as Gudhal, with broad petals and a distinctive central column of stamens. Its large flowers stand out against a backdrop of glossy, toothed leaves.',
         'Bougainvillea' => 'Bougainvillea (Bougainvillea glabra) is a vigorous climber with colourful, paper-thin bracts surrounding tiny pale flowers. Its long branches can be trained across sunny walls and gateways to form sweeping curtains of colour.',
         'Rose' => 'Rose (Rosa) is a classic flowering shrub with layered petals that unfold from tightly furled buds. Its graceful blooms and deep green foliage make it a favourite for garden borders and cut arrangements.',
@@ -52,9 +55,12 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
         'Delphinium' => 'Delphinium is an elegant plant with tall spires of closely spaced flowers in rich shades of blue and violet. Pale centres pick out each bloom against the darker petals high above the divided leaves.',
         'Agapanthus' => 'Agapanthus is a clump-forming perennial with arching, strap-shaped leaves. Tall stems carry rounded clusters of slender blue trumpets that open outwards like the spokes of a wheel.',
         'Echinacea' => 'Echinacea (Echinacea purpurea) is a sturdy perennial commonly known as Purple Coneflower. Rose-pink petals sweep gently downwards around a raised coppery cone that attracts visiting bees and butterflies.',
-        'Lupin' => 'Lupin (Lupinus) is a distinctive flowering plant with tall, tapered spires of pea-like blossoms. Its leaves spread out like fingers from a central point, adding interest even before the flowers open.',
         'Daylily' => 'Daylily (Hemerocallis) is a graceful perennial with long, arching leaves and lily-shaped blooms. Each flower lasts about a day, with fresh buds opening in succession along the branching stalks.',
         'Mandevilla' => 'Mandevilla is a tropical climber with glossy oval leaves and large trumpet-shaped flowers. Its twining stems wrap around a small trellis to create a colourful upright display on a sunny balcony.',
+    ];
+
+    private const OTHER_PLANTS = [
+        'Lupin' => 'Lupin (Lupinus) is a distinctive flowering plant with tall, tapered spires of pea-like blossoms. Its leaves spread out like fingers from a central point, adding interest even before the flowers open.',
         'Rangoon Creeper (Madhumalti)' => 'Rangoon Creeper (Madhumalti) (Combretum indicum) is a fragrant climber whose star-shaped flowers open white and gradually turn pink and red. The different colours often appear together in long, hanging clusters over a garden arch.',
         'Jasmine (Jasminum grandiflorum)' => 'Jasmine (Jasminum grandiflorum) is a fragrant climber with slender branches and finely divided leaves. Blush-tinted buds unfold into white, star-shaped flowers that perfume the air around a terrace or garden entrance.',
         'Blue Sky Vine' => 'Blue Sky Vine (Thunbergia grandiflora) is a vigorous climber with large lavender-blue trumpets and pale golden throats. Long clusters hang from leafy stems, creating a soft curtain of flowers along a pergola.',
@@ -95,7 +101,7 @@ class FloweringPlantSeeder extends PlantCatalogSeeder
 
     public function run(): void
     {
-        $this->seedPlants('Flowering Plants', self::SUMMER_PLANTS + self::PLANTS);
+        $this->seedPlants('Flowering Plants', self::SUMMER_PLANTS + self::PLANTS + self::PERENNIAL_PLANTS + self::OTHER_PLANTS);
 
         Product::where('slug', 'dhalia')->where('name', 'Dhalia')->update(['name' => 'Dahlia']);
     }

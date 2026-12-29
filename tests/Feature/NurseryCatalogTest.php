@@ -9,6 +9,7 @@ use Database\Seeders\ExoticPlantSeeder;
 use Database\Seeders\FloweringPlantSeeder;
 use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
+use Database\Seeders\PerennialFloweringPlantSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Database\Seeders\SucculentPlantSeeder;
 use Database\Seeders\SummerSeasonalPlantSeeder;
@@ -196,6 +197,31 @@ class NurseryCatalogTest extends TestCase
         $this->assertSame('products/custom.jpg', $thyme->primaryImage->image);
         $disk->assertExists($rosemary->refresh()->primaryImage->image);
         $this->assertDatabaseCount('product_images', 20);
+    }
+
+    public function test_perennial_import_reuses_existing_flowers_and_preserves_summer_listings(): void
+    {
+        $disk = Storage::fake('public');
+        $parent = Category::factory()->create(['slug' => 'flowering-plants']);
+        $rose = Product::factory()->for($parent)->create(['slug' => 'rose', 'price' => 125]);
+        $this->seed(WinterSeasonalPlantSeeder::class);
+        $this->seed(SummerSeasonalPlantSeeder::class);
+
+        $this->seed(PerennialFloweringPlantSeeder::class);
+        $this->seed(PerennialFloweringPlantSeeder::class);
+
+        $category = $parent->children()->where('slug', 'perennial-flowering-plants')->firstOrFail();
+        $plants = $category->products()->with('primaryImage')->get();
+        $this->assertCount(24, $plants);
+        $this->assertTrue($plants->contains($rose));
+        $this->assertSame('125.00', $rose->refresh()->price);
+        $this->assertContains('lupin-perennial', $plants->pluck('slug')->all());
+        $this->assertSame('winter-seasonal-flowering-plants-sep-march', Product::where('slug', 'lupin')->firstOrFail()->category->slug);
+        $this->assertContains('Dahlia', $plants->pluck('name')->all());
+        $this->assertSame(26, Category::where('slug', 'summer-seasonal-flowering-plants-march-june')->firstOrFail()->products()->count());
+        foreach ($plants as $plant) {
+            $disk->assertExists($plant->primaryImage->image);
+        }
     }
 
     public function test_summer_import_reuses_existing_listings_and_preserves_winter_calendula(): void
