@@ -13,7 +13,6 @@
         <label for="{{ $field }}">{{ $label }}</label>
         <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" required
             @if($type !== 'password') value="{{ old($field, $field === 'email' ? ($email ?? '') : '') }}" maxlength="255" @else  @endif>
-        @error($field)<p class="contact-error">{{ $message }}</p>@enderror
     </div>
 @endforeach
 <label class="admin-checkbox"><input type="checkbox" name="remember" value="1"> Remember me</label><p><a class="section-link" href="{{ route('password.request') }}">Forgot your password?</a></p>

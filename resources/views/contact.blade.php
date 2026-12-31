@@ -21,20 +21,12 @@
                         <label for="contact-{{ $field }}">{{ $label }}{{ $field !== 'phone' ? ' *' : '' }}</label>
                         <input id="contact-{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ old($field) }}" maxlength="{{ $limit }}"
                             @required($field !== 'phone')
-                            @if(in_array($field, ['name', 'email', 'phone'])) autocomplete="{{ $field === 'phone' ? 'tel' : $field }}" @endif
-                            @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror>
-                        @error($field)
-                            <p id="{{ $field }}-error" class="contact-error">{{ $message }}</p>
-                        @enderror
+                            @if(in_array($field, ['name', 'email', 'phone'])) autocomplete="{{ $field === 'phone' ? 'tel' : $field }}" @endif>
                     </div>
                 @endforeach
                 <div class="checkout-field">
                     <label for="contact-message">Your message *</label>
-                    <textarea id="contact-message" name="message" rows="6" maxlength="5000" required
-                        @error('message') aria-invalid="true" aria-describedby="message-error" @enderror>{{ old('message') }}</textarea>
-                    @error('message')
-                        <p id="message-error" class="contact-error">{{ $message }}</p>
-                    @enderror
+                    <textarea id="contact-message" name="message" rows="6" maxlength="5000" required>{{ old('message') }}</textarea>
                 </div>
                 <p>We’ll use your contact details to respond to your enquiry. Please don’t include payment details.</p>
                 <button type="submit" class="btn btn-primary">Send message <span aria-hidden="true">→</span></button>

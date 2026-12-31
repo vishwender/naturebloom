@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ValidationErrorsTest extends TestCase
@@ -40,5 +41,28 @@ class ValidationErrorsTest extends TestCase
 
         $html = $this->withCookie(config('session.cookie'), session()->getId())->get('/cart')->assertOk()->assertSee('data-error-field="quantity"', false)->getContent();
         $this->assertSame(1, substr_count($html, 'role="alert"'));
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function formsWithFieldErrors(): array
+    {
+        return [
+            'contact' => ['/contact', '/contact', 'message'],
+            'product' => ['/admin/products/create', '/admin/products', 'name'],
+            'category' => ['/admin/categories/create', '/admin/categories', 'name'],
+        ];
+    }
+
+    #[DataProvider('formsWithFieldErrors')]
+    public function test_each_form_error_is_shown_once(string $page, string $action, string $field): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        $this->from($page)->post($action)->assertRedirect($page)->assertSessionHasErrors($field);
+        $message = session('errors')->first($field);
+
+        $html = $this->withCookie(config('session.cookie'), session()->getId())->get($page)->assertOk()
+            ->assertSee('data-error-field="'.$field.'"', false)->getContent();
+        $this->assertSame(1, substr_count($html, e($message)));
     }
 }

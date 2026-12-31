@@ -49,12 +49,6 @@ $product
                         value="{{ old('name', $product?->name) }}"
                         required>
 
-                    @error('name')
-                    <small class="field-error">
-                        {{ $message }}
-                    </small>
-                    @enderror
-
                 </div>
 
 

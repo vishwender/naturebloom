@@ -26,12 +26,6 @@ $category = $category ?? null;
                 value="{{ old('name', $category?->name) }}"
                 required>
 
-            @error('name')
-            <small class="field-error">
-                {{ $message }}
-            </small>
-            @enderror
-
         </div>
 
 
@@ -47,12 +41,6 @@ $category = $category ?? null;
                 name="slug"
                 value="{{ old('slug', $category?->slug) }}"
                 placeholder="Leave blank to generate automatically">
-
-            @error('slug')
-            <small class="field-error">
-                {{ $message }}
-            </small>
-            @enderror
 
         </div>
 
@@ -86,10 +74,6 @@ $category = $category ?? null;
             </select>
 
             <small>Only parents that keep the entire branch within three levels are available.</small>
-
-            @error('parent_id')
-                <small class="field-error">{{ $message }}</small>
-            @enderror
 
         </div>
 

@@ -24,8 +24,7 @@
 <section class="checkout-card" aria-labelledby="address-title"><h2 id="address-title">Your details & delivery address</h2><p>{{ $user->email }}</p><p>Save your address to fill in checkout next time.</p>
 <form method="POST" action="{{ route('account.update') }}">@csrf @method('PATCH')
 @foreach(['name' => ['Full name', 255], 'phone' => ['Phone', 20], 'address_line1' => ['Address line 1', 500], 'address_line2' => ['Address line 2 (optional)', 500], 'city' => ['City', 150], 'state' => ['State', 150], 'postal_code' => ['Postal code', 20]] as $field => [$label, $limit])
-<div class="checkout-field"><label for="address-{{ $field }}">{{ $label }}</label><input id="address-{{ $field }}" name="{{ $field }}" type="{{ $field === 'phone' ? 'tel' : 'text' }}" maxlength="{{ $limit }}" value="{{ old($field, $field === 'name' ? $user->name : ($user->delivery_address[$field] ?? '')) }}" @required($field !== 'address_line2')>
-@error($field)<p class="contact-error">{{ $message }}</p>@enderror</div>
+<div class="checkout-field"><label for="address-{{ $field }}">{{ $label }}</label><input id="address-{{ $field }}" name="{{ $field }}" type="{{ $field === 'phone' ? 'tel' : 'text' }}" maxlength="{{ $limit }}" value="{{ old($field, $field === 'name' ? $user->name : ($user->delivery_address[$field] ?? '')) }}" @required($field !== 'address_line2')></div>
 @endforeach
 <button type="submit" class="btn btn-primary">Save details</button></form></section>
 </div></div></section>
