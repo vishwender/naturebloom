@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,17 @@ class Product extends Model
         'status' => 'boolean',
         'pet_friendly' => 'boolean',
     ];
+
+    /**
+     * Active products whose own category is also active.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->where('status', true)
+            ->whereHas('category', fn (Builder $category): Builder => $category->where('status', true));
+    }
 
     public function category(): BelongsTo
     {

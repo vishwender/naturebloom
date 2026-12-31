@@ -27,6 +27,14 @@
         @if ($enquiry)
             <input type="hidden" name="source" value="whatsapp">
             <p class="order-reference">WhatsApp enquiry <strong>{{ $enquiry->reference }}</strong></p>
+            <div class="order-reference">
+                Customer asked for:
+                <ul>
+                    @foreach ($requested as $item)
+                        <li>{{ $item['label'] }}@unless ($item['available']) — <strong>no longer available</strong>@endunless</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
     </section>
     <section class="admin-card">

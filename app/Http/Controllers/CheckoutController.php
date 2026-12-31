@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Support\CartAvailability;
 use App\Support\CreateOrder;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
@@ -36,6 +37,9 @@ class CheckoutController extends Controller
         }
         if (! $cart) {
             return to_route('cart.index')->withErrors(['cart' => 'Your cart is empty.']);
+        }
+        if ($unavailable = CartAvailability::unavailable($cart)) {
+            return to_route('cart.index')->withErrors(['cart' => CartAvailability::message($unavailable)]);
         }
         $data = $request->validate([
             'customer_name' => 'required|string|max:150',

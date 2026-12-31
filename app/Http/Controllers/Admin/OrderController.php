@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Support\CreateOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -31,7 +32,11 @@ class OrderController extends Controller
             'source' => 'nullable|in:website,whatsapp,phone,walk-in']);
         $orders = Order::query()
             ->when($request->filled('source'), fn ($query) => $query->where('source', $request->source))
-            ->when($request->filled('date'), fn ($query) => $query->whereDate('created_at', $request->date))
+            ->when($request->filled('date'), function ($query) use ($request) {
+                $day = Carbon::createFromFormat('!Y-m-d', $request->date, 'Asia/Kolkata');
+
+                $query->where('created_at', '>=', $day->copy()->utc())->where('created_at', '<', $day->copy()->addDay()->utc());
+            })
             ->withCount('items')
             ->when(
                 $request->filled('q'),
@@ -200,7 +205,13 @@ class OrderController extends Controller
         ])->all() : [[]];
         $products = Product::where('status', true)->with(['variants' => fn ($query) => $query->where('status', true)])->orderBy('name')->get();
 
-        return view('admin.orders.create', compact('products', 'enquiry', 'lines'));
+        $requested = collect($enquiry?->items)->map(fn (array $item): array => [
+            'label' => $item['name'].(empty($item['variant_name']) ? '' : ' ('.$item['variant_name'].')').' × '.$item['quantity'],
+            'available' => ($product = $products->firstWhere('id', $item['product_id']))
+                && (empty($item['variant_id']) || $product->variants->contains('id', $item['variant_id'])),
+        ]);
+
+        return view('admin.orders.create', compact('products', 'enquiry', 'lines', 'requested'));
     }
 
     public function store(Request $request, CreateOrder $creator, ?CartEnquiry $enquiry = null): RedirectResponse

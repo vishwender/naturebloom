@@ -13,6 +13,7 @@
 <div class="nb-footer-contact">
     <strong>Contact Us</strong>
     <span><i data-lucide="map-pin" aria-hidden="true"></i>{{ $site['address'] }}</span>
+    <span><i data-lucide="clock" aria-hidden="true"></i>Open {{ $site['hours'] }}</span>
     <a href="tel:+{{ config('services.whatsapp.enquiry_number') }}">
         <i data-lucide="phone" aria-hidden="true"></i>+{{ config('services.whatsapp.enquiry_number') }}
     </a>

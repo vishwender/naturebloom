@@ -70,7 +70,7 @@ class ShopController extends Controller
             abort_unless($category, 404);
         }
         $active = fn ($query) => $query->where('status', true);
-        $products = Product::where('status', true)->with(['images', 'primaryImage',
+        $products = Product::visible()->with(['images', 'primaryImage',
             'variants' => $active]);
         if ($category) {
             $children = $categories->where('parent_id', $category->id)->pluck('id');

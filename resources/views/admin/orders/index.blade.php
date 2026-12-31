@@ -164,7 +164,7 @@
 
                         <strong>
                             ₹{{ number_format(
-                                (float) $order->total
+                                (float) $order->total, 2
                             ) }}
                         </strong>
 
@@ -221,14 +221,16 @@
                     <td>
 
                         {{ $order->created_at
+                            ->timezone('Asia/Kolkata')
                             ->format('d M Y')
                         }}
 
                         <small class="admin-table-secondary">
 
                             {{ $order->created_at
+                                ->timezone('Asia/Kolkata')
                                 ->format('h:i A')
-                            }}
+                            }} IST
 
                         </small>
 

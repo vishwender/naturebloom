@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CartEnquiry;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\CartAvailability;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,10 @@ class CartController extends Controller
             ->values()->all();
         if (! $items) {
             return to_route('cart.index')->withErrors(['cart' => 'Add products before requesting a quote.']);
+        }
+
+        if ($unavailable = CartAvailability::unavailable($items)) {
+            return to_route('cart.index')->withErrors(['cart' => CartAvailability::message($unavailable)]);
         }
 
         $key = json_encode([$data, $items], JSON_THROW_ON_ERROR);
@@ -81,7 +86,7 @@ class CartController extends Controller
                 'primaryImage',
                 'variants',
             ])
-            ->where('status', true)
+            ->visible()
             ->findOrFail(
                 $data['product_id']
             );
@@ -171,7 +176,11 @@ class CartController extends Controller
 
         $item = $cart[$key];
 
-        $product = Product::with('variants')->where('status', true)->findOrFail(
+        if ($unavailable = CartAvailability::unavailable([$item])) {
+            return back()->withErrors(['cart' => CartAvailability::message($unavailable)]);
+        }
+
+        $product = Product::with('variants')->visible()->findOrFail(
             $item['product_id']
         );
 

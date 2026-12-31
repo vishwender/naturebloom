@@ -16,9 +16,9 @@
 
         <p>
             Placed
-            {{ $order->created_at->format(
+            {{ $order->created_at->timezone('Asia/Kolkata')->format(
                 'd M Y, h:i A'
-            ) }}
+            ) }} IST
         </p>
 
     </div>
@@ -92,7 +92,7 @@
                         {{ $item->quantity }}
                         ×
                         ₹{{ number_format(
-                                (float) $item->price
+                                (float) $item->price, 2
                             ) }}
 
                     </span>
@@ -101,7 +101,7 @@
                     <strong>
 
                         ₹{{ number_format(
-                                (float) $item->total
+                                (float) $item->total, 2
                             ) }}
 
                     </strong>
@@ -123,7 +123,7 @@
 
                     <strong>
                         ₹{{ number_format(
-                            (float) $order->subtotal
+                            (float) $order->subtotal, 2
                         ) }}
                     </strong>
 
@@ -142,7 +142,7 @@
 
                         ₹{{ number_format(
                                 (float)
-                                $order->delivery_charge
+                                $order->delivery_charge, 2
                             ) }}
 
                         @else
@@ -168,7 +168,7 @@
 
                         -₹{{ number_format(
                                 (float)
-                                $order->discount
+                                $order->discount, 2
                             ) }}
 
                     </strong>
@@ -186,7 +186,7 @@
 
                     <strong>
                         ₹{{ number_format(
-                            (float) $order->total
+                            (float) $order->total, 2
                         ) }}
                     </strong>
 
@@ -321,7 +321,7 @@
         @endforeach
         <button class="btn btn-primary">Save details</button></form>
         <h3>Order history</h3><p>Current status · {{ ucwords(str_replace('_',' ',$order->status)) }} · Payment {{ $order->payment_status }}</p>
-        @foreach($history as $event)<p>{{ $event->created_at }} · {{ str_replace('_',' ',$event->event) }}</p>@endforeach
+        @foreach($history as $event)<p>{{ \Illuminate\Support\Carbon::parse($event->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A') }} IST · {{ str_replace('_',' ',$event->event) }}</p>@endforeach
         </div>
 
 

@@ -12,7 +12,7 @@ class HomeController extends Controller
     public function sitemap(): Response
     {
         $categories = Category::where('status', true)->select('slug')->cursor();
-        $products = Product::where('status', true)->select('slug')->cursor();
+        $products = Product::visible()->select('slug')->cursor();
 
         return response()->view('sitemap', compact('categories', 'products'))->header('Content-Type', 'application/xml');
     }
@@ -30,7 +30,7 @@ class HomeController extends Controller
 
         $bestSellers = Product::query()
             ->with(['primaryImage', 'images', 'variants' => fn ($query) => $query->where('status', true)])
-            ->where('status', true)
+            ->visible()
             ->where('best_seller', true)
             ->latest()
             ->limit(5)

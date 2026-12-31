@@ -9,7 +9,7 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         abort_unless(
-            $product->status,
+            $product->status && $product->category?->status,
             404
         );
 
@@ -28,7 +28,7 @@ class ProductController extends Controller
                 'category',
                 'primaryImage', 'images', 'variants' => fn ($query) => $query->where('status', true),
             ])
-            ->where('status', true)
+            ->visible()
             ->where(
                 'category_id',
                 $product->category_id

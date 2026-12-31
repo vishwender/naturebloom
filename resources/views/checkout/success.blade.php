@@ -93,7 +93,7 @@
                     <strong>
                         ₹{{ number_format(
                             (float)
-                            $order->total
+                            $order->total, 2
                         ) }}
                     </strong>
 
@@ -129,7 +129,7 @@
 
                         ₹{{ number_format(
                                 (float)
-                                $item->total
+                                $item->total, 2
                             ) }}
 
                     </strong>

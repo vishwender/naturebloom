@@ -8,7 +8,7 @@
         <div class="dashboard-toolbar">
             <div>
                 <h2>Store overview</h2>
-                <span>{{ now()->format('l, j F Y') }}</span>
+                <span>{{ now('Asia/Kolkata')->format('l, j F Y') }}</span>
             </div>
             <div class="dashboard-actions">
                 <a href="{{ route('admin.categories.create') }}" class="btn btn-light">
@@ -42,7 +42,7 @@
                 @forelse ($recentOrders as $order)
                     <a class="dashboard-order" href="{{ route('admin.orders.show', $order) }}">
                         <span>{{ $order->customer_name }}
-                            <small>{{ $order->order_number }} · {{ $order->created_at->format('j M Y') }}</small>
+                            <small>{{ $order->order_number }} · {{ $order->created_at->timezone('Asia/Kolkata')->format('j M Y') }}</small>
                         </span>
                         <span class="order-status-badge status-{{ $order->status }}">{{ ucfirst(str_replace('_', ' ', $order->status)) }}</span>
                     </a>

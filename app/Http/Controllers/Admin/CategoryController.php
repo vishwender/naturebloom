@@ -210,6 +210,14 @@ class CategoryController extends Controller
                 ]);
         }
 
+        if ($category->children()->exists()) {
+
+            return back()
+                ->withErrors([
+                    'category' => 'This category has subcategories. Move or delete them first.',
+                ]);
+        }
+
         if ($category->image) {
 
             Storage::disk('public')

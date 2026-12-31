@@ -125,7 +125,9 @@ class ProductController extends Controller
             'variants',
         ]);
 
-        $categories = Category::adminOptions(Category::with('parent.parent')->where('status', true)->get());
+        $categories = Category::adminOptions(
+            Category::with('parent.parent')->where('status', true)->orWhere('id', $product->category_id)->get()
+        );
 
         return view(
             'admin.products.edit',
