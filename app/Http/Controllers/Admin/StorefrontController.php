@@ -25,7 +25,6 @@ class StorefrontController extends Controller
             'number' => ['required', 'regex:/^[1-9][0-9]{6,14}$/'],
             'email' => 'nullable|email|max:150',
             'address' => 'required|string|max:255',
-            'hours' => 'required|string|max:80',
             'instagram' => 'nullable|url:https|max:255',
             'facebook' => 'nullable|url:https|max:255',
             'youtube' => 'nullable|url:https|max:255',

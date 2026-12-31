@@ -36,10 +36,6 @@
                         <textarea id="address" name="address" rows="2" maxlength="255" required>{{ old('address', $site['address']) }}</textarea>
                     </div>
                     <div class="admin-field">
-                        <label for="hours">Opening hours</label>
-                        <input id="hours" name="hours" value="{{ old('hours', $site['hours']) }}" maxlength="80" required>
-                    </div>
-                    <div class="admin-field">
                         <label for="number">WhatsApp number</label>
                         <input id="number" type="tel" inputmode="numeric" name="number" required maxlength="15" aria-describedby="number-help"
                                value="{{ old('number', config('services.whatsapp.enquiry_number')) }}">

@@ -52,7 +52,6 @@
                     @php($nurseryAddress = config('services.nursery.address'))
                     <h2 id="directions-title">Visit Our Nursery</h2>
                     <p>{{ $nurseryAddress }}</p>
-                    <p>Open {{ config('services.nursery.hours') }}</p>
                     <iframe
                         title="Map of Nature Bloom Flower Nursery"
                         src="https://maps.google.com/maps?q=32.1593513%2C76.3175955&amp;z=17&amp;output=embed"

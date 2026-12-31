@@ -100,14 +100,6 @@ class StoreWorkflowTest extends TestCase
         $this->get(route('checkout.success', $order->public_token))->assertOk()->assertSeeText('₹710.50');
     }
 
-    public function test_opening_hours_are_shown_to_customers(): void
-    {
-        config(['services.nursery.hours' => '8 AM to 5 PM']);
-
-        $this->get('/')->assertOk()->assertSeeText('Open 8 AM to 5 PM');
-        $this->assertSame(2, substr_count($this->get('/contact')->assertOk()->getContent(), 'Open 8 AM to 5 PM'));
-    }
-
     public function test_sending_enquiries_does_not_use_up_the_contact_form_limit(): void
     {
         $this->addToCart(Product::factory()->create());

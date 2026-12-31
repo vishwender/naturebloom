@@ -189,7 +189,6 @@ class NurseryOrderTest extends TestCase
             'headline' => 'Grow together',
             'announcement' => 'Local nursery',
             'address' => 'Dharamshala',
-            'hours' => '9–7',
             'delivery' => 'Local delivery',
             'number' => '918091033809',
             'gallery' => [$photo]])->assertSessionHasNoErrors()->assertRedirect();
