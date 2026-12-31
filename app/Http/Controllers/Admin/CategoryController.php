@@ -115,10 +115,6 @@ class CategoryController extends Controller
             $request
         );
 
-        $data['slug'] =
-            $request->slug
-            ?: Str::slug($data['name']);
-
         $data['featured'] =
             $request->boolean('featured');
 
@@ -168,10 +164,6 @@ class CategoryController extends Controller
             $request,
             $category
         );
-
-        $data['slug'] =
-            $request->slug
-            ?: Str::slug($data['name']);
 
         $data['featured'] =
             $request->boolean('featured');
@@ -256,7 +248,11 @@ class CategoryController extends Controller
         ?Category $category = null
     ): array {
 
-        return $request->validate([
+        if ($request->isNotFilled('slug') && is_string($request->input('name'))) {
+            $request->merge(['slug' => Str::slug($request->input('name'))]);
+        }
+
+        $data = $request->validate([
 
             'parent_id' => [
                 'nullable',
@@ -271,7 +267,7 @@ class CategoryController extends Controller
             ],
 
             'slug' => [
-                'nullable',
+                'required_with:name',
                 'string',
                 'max:255',
                 'unique:categories,slug,'
@@ -308,6 +304,14 @@ class CategoryController extends Controller
 
         ], [
             'parent_id.in' => 'Choose an available parent. A category cannot sit under itself or its descendants, and the entire branch must fit within three levels.',
+            'slug.required_with' => 'Enter a slug. One could not be generated from this name.',
+            'slug.unique' => 'Another category already uses this slug. Enter a different slug.',
         ]);
+
+        if (array_key_exists('sort_order', $data)) {
+            $data['sort_order'] ??= 0;
+        }
+
+        return $data;
     }
 }

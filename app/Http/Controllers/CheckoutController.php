@@ -49,7 +49,7 @@ class CheckoutController extends Controller
             'state' => 'required_unless:delivery_method,pickup|string|max:150',
             'postal_code' => 'required_unless:delivery_method,pickup|digits:6',
             'customer_note' => 'nullable|string|max:500',
-            'payment_method' => 'required|in:whatsapp,cod,razorpay',
+            'payment_method' => 'required|in:whatsapp,cod',
             'submission_id' => 'required_if:payment_method,whatsapp|uuid',
         ]);
         if (($data['submission_id'] ?? null) !== session('checkout_id')) {

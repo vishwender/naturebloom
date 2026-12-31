@@ -187,6 +187,10 @@ class ProductController extends Controller
         ?Product $product = null
     ): array {
 
+        if ($request->isNotFilled('slug') && is_string($request->input('name'))) {
+            $request->merge(['slug' => Str::slug($request->input('name'))]);
+        }
+
         return $request->validate([
 
             'category_id' => [
@@ -201,7 +205,7 @@ class ProductController extends Controller
             ],
 
             'slug' => [
-                'nullable',
+                'required_with:name',
                 'string',
                 'max:255',
                 'unique:products,slug,'
@@ -236,7 +240,8 @@ class ProductController extends Controller
             'sale_price' => [
                 'nullable',
                 'numeric',
-                'min:0',
+                'gt:0',
+                'lt:price',
             ],
 
             'stock_quantity' => [
@@ -315,6 +320,10 @@ class ProductController extends Controller
 
         ], [
             'short_description.max' => 'Keep the short description to :max characters or fewer. Move extra details to Full Description.',
+            'slug.required_with' => 'Enter a slug. One could not be generated from this name.',
+            'slug.unique' => 'Another product already uses this slug. Enter a different slug.',
+            'sale_price.gt' => 'Enter a sale price above 0, or leave it blank.',
+            'sale_price.lt' => 'The sale price must be lower than the regular price.',
             ...self::PHOTO_MESSAGES,
         ]);
     }
@@ -323,12 +332,6 @@ class ProductController extends Controller
         Request $request,
         array $data
     ): array {
-
-        $data['slug'] =
-            $request->slug
-            ?: Str::slug(
-                $data['name']
-            );
 
         if (config('services.quote_only')) {
             unset($data['stock_quantity']);
@@ -548,5 +551,63 @@ class ProductController extends Controller
             'success',
             'Product image deleted.'
         );
+    }
+
+    public function sortImages(
+        Request $request,
+        Product $product
+    ): JsonResponse {
+
+        $data = $request->validate([
+            'images' => [
+                'required',
+                'array',
+            ],
+
+            'images.*' => [
+                'required',
+                'integer',
+            ],
+        ]);
+
+        $productImageIds = $product
+            ->images()
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        foreach ($data['images'] as $imageId) {
+
+            abort_unless(
+                in_array(
+                    (int) $imageId,
+                    $productImageIds,
+                    true
+                ),
+                403
+            );
+        }
+
+        DB::transaction(function () use (
+            $data,
+            $product
+        ) {
+
+            foreach (
+                $data['images'] as $index => $imageId
+            ) {
+
+                $product
+                    ->images()
+                    ->whereKey($imageId)
+                    ->update([
+                        'sort_order' => $index + 1,
+                    ]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+        ]);
     }
 }

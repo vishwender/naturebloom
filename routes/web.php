@@ -16,8 +16,8 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 // use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\RazorpayController;
-use App\Http\Controllers\RazorpayWebhookController;
+// use App\Http\Controllers\RazorpayController;
+// use App\Http\Controllers\RazorpayWebhookController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,7 +70,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
 
         Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+        Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:6,1,admin-login')->name('login.submit');
     });
 
     Route::middleware(['auth', 'admin'])->group(function () {
@@ -78,8 +78,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::patch('categories/featured/order', [AdminCategoryController::class, 'updateFeaturedOrder'])->name('categories.featured.order');
-        Route::resource('categories', AdminCategoryController::class);
-        Route::resource('products', AdminProductController::class);
+        Route::resource('categories', AdminCategoryController::class)->except('show');
+        Route::resource('products', AdminProductController::class)->except('show');
         Route::patch('/products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])->name('products.images.primary');
         Route::delete('/products/{product}/images/{image}', [AdminProductController::class, 'deleteImage'])->name('products.images.destroy');
         Route::post('/products/{product}/images', [AdminProductController::class, 'uploadPhoto'])->name('products.images.store');
@@ -110,9 +110,11 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.in
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/checkout/success/{token}', [CheckoutController::class, 'success'])->name('checkout.success');
 
+/* Razorpay payments are not enabled yet.
 Route::get('/payment/razorpay/{token}', [RazorpayController::class, 'pay'])->name('razorpay.pay');
 Route::post('/payment/razorpay/{token}/verify', [RazorpayController::class, 'verify'])->name('razorpay.verify');
 Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
+*/
 
 /* Customer accounts are temporarily disabled.
 Route::middleware('guest')->group(function () {

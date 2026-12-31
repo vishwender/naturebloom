@@ -27,7 +27,7 @@
 </div>
 <label>Additional instructions (optional)<textarea name="customer_note" maxlength="500">{{ old('customer_note') }}</textarea></label>
 <label>Order via<select name="payment_method">
-@foreach(['whatsapp'=>'WhatsApp','cod'=>'Cash on delivery','razorpay'=>'Razorpay'] as $value=>$label)
+@foreach(['whatsapp'=>'WhatsApp','cod'=>'Cash on delivery'] as $value=>$label)
 <option value="{{ $value }}" @selected(old('payment_method')===$value)>{{ $label }}</option>
 @endforeach
 </select></label>
