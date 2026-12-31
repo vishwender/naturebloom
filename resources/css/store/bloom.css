@@ -711,6 +711,11 @@ body:has(.nb-top) :is(.cart-summary-heading h2,.checkout-card h2,.about-story h2
 }
 
 .nb-filter {
+    position: sticky;
+    top: calc(var(--header-height, 150px) + 12px);
+    z-index: 5;
+    max-height: calc(100vh - var(--header-height, 150px) - 24px);
+    overflow: auto;
     padding: 0 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -1115,10 +1120,6 @@ body:has(.nb-top) :is(.cart-summary-heading h2,.checkout-card h2,.about-story h2
     display: none;
 }
 
-.nb-browse {
-    grid-template-columns: minmax(0,1fr);
-}
-
 .nb-pair,.nb-steps {
     grid-template-columns: minmax(0,1fr);
 }
@@ -1158,6 +1159,33 @@ body:has(.nb-top) :is(.cart-summary-heading h2,.checkout-card h2,.about-story h2
 
 body:has(.nb-browse) .nb-float {
     display: none;
+}
+
+/* A block parent lets the filter bar stick for the whole list; its form opens over the plants. */
+.nb-browse {
+    display: block;
+}
+
+.nb-filter {
+    top: calc(var(--header-height, 125px) + 8px);
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 1.3em;
+}
+
+.nb-filter form {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: -1px;
+    right: -1px;
+    max-height: calc(100vh - var(--header-height, 125px) - 90px);
+    max-height: calc(100dvh - var(--header-height, 125px) - 90px);
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: white;
+    box-shadow: var(--shadow-md);
 }
 
 /* Only the quantity and cart button stick, so options never cover the description. */

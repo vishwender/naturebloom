@@ -672,7 +672,24 @@ document.addEventListener('click', event => {
     });
 });
 const filter = document.querySelector('.nb-filter');
-if (filter && matchMedia('(max-width:720px)').matches) filter.open = false;
+if (filter) {
+    const phone = matchMedia('(max-width:720px)');
+    const header = document.querySelector('.nb-top');
+    filter.open = !phone.matches;
+    phone.addEventListener('change', () => { filter.open = !phone.matches; });
+    new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    }).observe(header);
+    document.addEventListener('click', event => {
+        if (phone.matches && !filter.contains(event.target)) filter.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && phone.matches && filter.open) {
+            filter.open = false;
+            filter.querySelector('summary').focus();
+        }
+    });
+}
 const buy = document.querySelector('.product-detail-content [data-buy]');
 if (buy) {
     const url = new URL(buy.href);
