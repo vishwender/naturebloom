@@ -183,6 +183,13 @@ document.addEventListener('DOMContentLoaded', () => {
         adminPasswordToggle.hidden = false;
     }
 
+    const adminMenuButton = document.querySelector('.admin-menu-button');
+
+    adminMenuButton?.addEventListener('click', () => {
+        const isOpen = adminMenuButton.closest('.admin-sidebar').classList.toggle('is-open');
+        adminMenuButton.setAttribute('aria-expanded', String(isOpen));
+    });
+
     const menuButton =
         document.querySelector('.mobile-menu-button');
 
@@ -734,6 +741,9 @@ if (lines) {
 function refreshVariant() {
     const selected = document.querySelector('.product-cart-form [name=variant_id]:checked');
     if (!selected) return;
+
+    const chosen = document.getElementById('chosen-colour');
+    if (chosen) chosen.textContent = 'Selected: ' + selected.dataset.name;
 
     const thumbnails = [...document.querySelectorAll('[data-gallery-option]')];
     const matching = thumbnails.filter(item => item.dataset.galleryOption === selected.value);

@@ -54,7 +54,12 @@
             </a>
 
 
-            <nav class="admin-nav">
+            <button type="button" class="admin-menu-button" aria-expanded="false" aria-controls="admin-nav">
+                <i data-lucide="menu" aria-hidden="true"></i>
+                Menu
+            </button>
+
+            <nav class="admin-nav" id="admin-nav">
 
                 <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
 
@@ -65,7 +70,7 @@
                 </a>
 
 
-                <a href="{{ route('admin.products.index') }}">
+                <a href="{{ route('admin.products.index') }}" @if(request()->routeIs('admin.products.*')) aria-current="page" @endif>
 
                     <i data-lucide="package"></i>
 
@@ -74,7 +79,7 @@
                 </a>
 
 
-                <a href="{{ route('admin.categories.index') }}">
+                <a href="{{ route('admin.categories.index') }}" @if(request()->routeIs('admin.categories.*')) aria-current="page" @endif>
 
                     <i data-lucide="folder-tree"></i>
 
@@ -82,8 +87,8 @@
 
                 </a>
 
-                <a href="{{ route('admin.storefront.edit') }}"><i data-lucide="store"></i>Storefront</a>
-                <a href="{{ route('admin.orders.index') }}">
+                <a href="{{ route('admin.storefront.edit') }}" @if(request()->routeIs('admin.storefront.*')) aria-current="page" @endif><i data-lucide="store"></i>Storefront</a>
+                <a href="{{ route('admin.orders.index') }}" @if(request()->routeIs('admin.orders.*')) aria-current="page" @endif>
 
                     <i data-lucide="shopping-cart"></i>
 

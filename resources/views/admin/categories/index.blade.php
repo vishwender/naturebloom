@@ -67,7 +67,7 @@
 
     <div class="admin-table-wrap">
 
-        <table class="admin-table">
+        <table class="admin-table admin-catalog-table">
 
             <thead>
 
@@ -131,17 +131,17 @@
                     </td>
 
 
-                    <td>
+                    <td data-label="Parent">
                         {{ $category->parent?->pathLabel() ?? '—' }}
                     </td>
 
 
-                    <td>
+                    <td data-label="Products">
                         {{ $category->products_count }}
                     </td>
 
 
-                    <td>
+                    <td data-label="Featured">
 
                         @if($category->featured)
 
@@ -179,7 +179,7 @@
                     </td>
 
 
-                    <td>
+                    <td data-label="Order">
                         {{ $category->sort_order }}
                     </td>
 
@@ -200,6 +200,7 @@
 
                             <a
                                 href="{{ route('admin.categories.edit', $category) }}"
+                                aria-label="Edit {{ $category->name }}"
                                 class="admin-action-button">
 
                                 <i data-lucide="pencil"></i>
@@ -217,6 +218,7 @@
 
                                 <button
                                     type="submit"
+                                    aria-label="Delete {{ $category->name }}"
                                     class="admin-action-button danger">
 
                                     <i data-lucide="trash-2"></i>

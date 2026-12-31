@@ -304,6 +304,10 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
 
                             </div>
 
+                            @if($product->price_on_request && $product->variants->whereNotNull('colour')->isNotEmpty())
+                                <p class="chosen-colour" id="chosen-colour" aria-live="polite">Tap a colour to choose it.</p>
+                            @endif
+
                         </div>
 
                         @endif

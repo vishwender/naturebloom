@@ -790,6 +790,11 @@
 }
 .variant-option input:disabled + span { cursor: not-allowed; opacity: .65; }
 
+.chosen-colour {
+    margin: 10px 0 0;
+    font-size: 14px;
+}
+
 .card-colours {
     display: flex;
     flex-wrap: wrap;

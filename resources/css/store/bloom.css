@@ -1108,17 +1108,21 @@ body:has(.nb-top) {
 }
 
 .nb-pair,.nb-steps {
-    grid-template-columns: clamp(210px, 19vw, 260px) minmax(0,1fr);
-    align-items: start;
+    grid-template-columns: minmax(0,1fr);
 }
 
 .nb-steps {
     padding: 1.5em;
 }
 
+.nb-steps>div {
+    padding-left: 48px;
+}
+
 .nb-steps svg {
-    float: left;
-    margin-right: 1em;
+    position: absolute;
+    left: 0;
+    top: 0;
 }
 
 .nb-gallery {
@@ -1140,12 +1144,26 @@ body:has(.nb-top) {
     padding: 6px;
 }
 
-.product-cart-section {
+body:has(.nb-browse) .nb-float {
+    display: none;
+}
+
+/* Only the quantity and cart button stick, so options never cover the description. */
+.product-cart-section,.product-cart-form {
+    display: contents;
+}
+
+.product-purchase {
     position: sticky;
     bottom: 0;
-    background: white;
     z-index: 5;
+    grid-template-columns: 120px minmax(0,1fr);
     padding: 8px 0;
+    background: white;
+}
+
+.product-purchase .quantity-selector {
+    width: 100%;
 }
 
 body:has(.product-cart-section) .nb-float {

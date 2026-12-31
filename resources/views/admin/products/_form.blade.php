@@ -39,11 +39,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-name">
                         Product Name *
                     </label>
 
-                    <input
+                    <input id="product-name"
                         type="text"
                         name="name"
                         value="{{ old('name', $product?->name) }}"
@@ -60,11 +60,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-category-id">
                         Category *
                     </label>
 
-                    <select
+                    <select id="product-category-id"
                         name="category_id"
                         required>
 
@@ -99,11 +99,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-slug">
                         Slug
                     </label>
 
-                    <input
+                    <input id="product-slug"
                         type="text"
                         name="slug"
                         value="{{ old('slug', $product?->slug) }}"
@@ -114,11 +114,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-sku">
                         SKU
                     </label>
 
-                    <input
+                    <input id="product-sku"
                         type="text"
                         name="sku"
                         value="{{ old('sku', $product?->sku) }}">
@@ -145,11 +145,11 @@ $product
 
             <div class="admin-field">
 
-                <label>
+                <label for="product-description">
                     Full Description
                 </label>
 
-                <textarea
+                <textarea id="product-description"
                     name="description"
                     rows="8">{{ old(
                 'description',
@@ -177,11 +177,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-price">
                         Price *
                     </label>
 
-                    <input
+                    <input id="product-price"
                         type="number"
                         step="0.01"
                         min="0"
@@ -194,11 +194,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-sale-price">
                         Sale Price
                     </label>
 
-                    <input
+                    <input id="product-sale-price"
                         type="number"
                         step="0.01"
                         min="0"
@@ -214,11 +214,11 @@ $product
                 @unless(config('services.quote_only'))
                     <div class="admin-field">
 
-                        <label>
+                        <label for="product-stock-quantity">
                             Stock Quantity
                         </label>
 
-                        <input
+                        <input id="product-stock-quantity"
                             type="number"
                             min="0"
                             name="stock_quantity"
@@ -272,11 +272,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-plant-type">
                         Plant Type
                     </label>
 
-                    <input
+                    <input id="product-plant-type"
                         type="text"
                         name="plant_type"
                         value="{{ old(
@@ -290,11 +290,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-plant-height">
                         Plant Height
                     </label>
 
-                    <input
+                    <input id="product-plant-height"
                         type="text"
                         name="plant_height"
                         value="{{ old(
@@ -312,11 +312,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-sunlight">
                         Sunlight
                     </label>
 
-                    <select name="sunlight">
+                    <select id="product-sunlight" name="sunlight">
 
                         <option value="">
                             Select
@@ -350,11 +350,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-watering">
                         Watering
                     </label>
 
-                    <select name="watering">
+                    <select id="product-watering" name="watering">
 
                         <option value="">
                             Select
@@ -387,11 +387,11 @@ $product
 
                 <div class="admin-field">
 
-                    <label>
+                    <label for="product-difficulty">
                         Difficulty
                     </label>
 
-                    <select name="difficulty">
+                    <select id="product-difficulty" name="difficulty">
 
                         <option value="">
                             Select
@@ -737,11 +737,11 @@ $product
 
             <div class="admin-field">
 
-                <label>
+                <label for="product-meta-title">
                     Meta Title
                 </label>
 
-                <input
+                <input id="product-meta-title"
                     type="text"
                     name="meta_title"
                     value="{{ old(
@@ -754,11 +754,11 @@ $product
 
             <div class="admin-field">
 
-                <label>
+                <label for="product-meta-description">
                     Meta Description
                 </label>
 
-                <textarea
+                <textarea id="product-meta-description"
                     name="meta_description"
                     rows="4">{{ old(
                 'meta_description',

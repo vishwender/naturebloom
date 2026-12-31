@@ -54,7 +54,7 @@
 
     <div class="admin-table-wrap">
 
-        <table class="admin-table">
+        <table class="admin-table admin-catalog-table">
 
             <thead>
 
@@ -127,7 +127,11 @@
 
                     <td>
 
-                        @if($product->sale_price)
+                        @if((float) $product->current_price === 0.0)
+
+                        <span>Price on request</span>
+
+                        @elseif($product->sale_price)
 
                         <strong>
                             ₹{{ number_format(
@@ -158,7 +162,7 @@
 
 
                     @unless(config('services.quote_only'))
-                        <td>
+                        <td data-label="Stock">
 
                             @if($product->manage_stock)
 
@@ -247,6 +251,7 @@
                             <a
                                 href="{{ route('products.show', $product) }}"
                                 target="_blank"
+                                aria-label="View {{ $product->name }}"
                                 class="admin-action-button">
 
                                 <i data-lucide="eye"></i>
@@ -256,6 +261,7 @@
 
                             <a
                                 href="{{ route('admin.products.edit', $product) }}"
+                                aria-label="Edit {{ $product->name }}"
                                 class="admin-action-button">
 
                                 <i data-lucide="pencil"></i>
@@ -273,6 +279,7 @@
 
                                 <button
                                     type="submit"
+                                    aria-label="Delete {{ $product->name }}"
                                     class="admin-action-button danger">
 
                                     <i data-lucide="trash-2"></i>
