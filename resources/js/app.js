@@ -232,8 +232,9 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    mainImage.src =
-        thumbnail.dataset.image;
+    mainImage.hidden = false;
+    document.getElementById('missing-option-photo').hidden = true;
+    mainImage.src = thumbnail.dataset.image;
 
     document
         .querySelectorAll('.product-thumbnail')
@@ -735,18 +736,14 @@ function refreshVariant() {
     if (!selected) return;
 
     const thumbnails = [...document.querySelectorAll('[data-gallery-option]')];
-    const matching = selected.value ? thumbnails.filter(item => item.dataset.galleryOption === selected.value) : [];
-    const shared = thumbnails.filter(item => !item.dataset.galleryOption);
-    const gallery = selected.value ? [...matching, ...shared] : thumbnails;
+    const matching = thumbnails.filter(item => item.dataset.galleryOption === selected.value);
+    const gallery = matching.length ? matching : thumbnails.filter(item => !item.dataset.galleryOption);
     const missing = document.getElementById('missing-option-photo');
     if (missing && thumbnails.length) {
         missing.hidden = gallery.length > 0;
         document.getElementById('mainProductImage').hidden = !gallery.length;
     }
-    for (const thumbnail of thumbnails) {
-        thumbnail.hidden = !gallery.includes(thumbnail) || gallery.length === 1;
-    }
-    const first = matching.find(item => item.dataset.primary === '1') || matching[0] || gallery.find(item => item.dataset.primary === '1') || gallery[0];
+    const first = gallery.find(item => item.dataset.primary === '1') || gallery[0];
     first?.click();
 
     if (!selected.dataset.price) return;
