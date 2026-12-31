@@ -5,7 +5,7 @@
 <a href="{{ route('home') }}">Home</a><a href="{{ route('shop.index') }}">Shop Plants</a>
 <a href="{{ route('shop.category', 'flowering-plants') }}">Flowering Plants</a><a href="{{ route('home') }}#services">Garden Services</a><a href="{{ route('about') }}">About Us</a></div>
 <div><strong>Shop by Category</strong>
-@foreach($navigation->take(7) as $link)<a href="{{ route('shop.category',$link->slug) }}">{{ $link->name }}</a>@endforeach</div>
+@foreach($navigation->whereNull('parent_id')->take(7) as $link)<a href="{{ route('shop.category',$link->slug) }}">{{ $link->name }}</a>@endforeach</div>
 <div><strong>Help &amp; Support</strong>
 <a href="{{ route('home') }}#how">How to Order</a><a href="{{ route('shipping') }}">Delivery Information</a>
 <a href="{{ route('contact.index') }}">Contact Us</a><a href="{{ route('privacy') }}">Privacy Policy</a><a href="{{ route('terms') }}">Terms &amp; Conditions</a>

@@ -111,6 +111,21 @@ class NurseryCatalogTest extends TestCase
         }
     }
 
+    public function test_footer_lists_only_active_parent_categories(): void
+    {
+        $parent = Category::factory()->create(['name' => 'Parent Plants', 'status' => true, 'sort_order' => 2]);
+        Category::factory()->create(['name' => 'Child Plants', 'status' => true, 'sort_order' => 1, 'parent_id' => $parent->id]);
+        Category::factory()->create(['name' => 'Hidden Plants', 'status' => false, 'sort_order' => 1]);
+
+        foreach (['/', '/shop', '/contact'] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $footer = substr($html, strpos($html, '<footer'));
+            $this->assertStringContainsString('Parent Plants', $footer);
+            $this->assertStringNotContainsString('Child Plants', $footer);
+            $this->assertStringNotContainsString('Hidden Plants', $footer);
+        }
+    }
+
     public function test_hanging_plants_use_the_existing_succulents_category(): void
     {
         $disk = Storage::fake('public');
