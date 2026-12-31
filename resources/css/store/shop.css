@@ -779,3 +779,38 @@
 .admin-detail-grid strong {
     overflow-wrap: anywhere;
 }
+
+#mainProductImage[hidden], .product-thumbnail[hidden] { display: none; }
+.option-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgb(0 0 0 / 18%);
+    margin: 0 auto 6px;
+}
+.variant-option input:disabled + span { cursor: not-allowed; opacity: .65; }
+
+.card-colours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.variant-option .colour-only {
+    min-width: 0;
+    padding: 5px;
+    border-radius: 50%;
+}
+
+.variant-option .colour-only .option-swatch,
+.card-colours .option-swatch {
+    margin: 0;
+    display: block;
+}
+
+.card-colours .option-swatch:hover,
+.variant-option input:checked + .colour-only {
+    outline: 2px solid var(--green-800);
+    outline-offset: 2px;
+}

@@ -126,7 +126,8 @@ class OrderController extends Controller
             }
             $unreserved = ['awaiting_confirmation', 'cancelled'];
             $release = in_array($status, $unreserved, true);
-            if ($release !== in_array($order->status, $unreserved, true)) {
+            $enquiryOrder = config('services.quote_only') && $order->payment_method === 'manual';
+            if (! $enquiryOrder && $release !== in_array($order->status, $unreserved, true)) {
                 foreach ($order->items as $item) {
                     $stock = $item->variant_name !== null ? ProductVariant::lockForUpdate()->find($item->product_variant_id) : Product::lockForUpdate()->find($item->product_id);
                     if (! $stock && ! $release) {

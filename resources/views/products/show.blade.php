@@ -101,6 +101,7 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                             ) }}"
                         alt="{{ $product->name }}">
 
+                    <p id="missing-option-photo" hidden>No photo available for this option.</p>
                     @else
 
                     <x-store.plant-illustration :slug="$product->slug" :name="$product->name"/>
@@ -110,7 +111,7 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                 </div>
 
 
-                @if($product->images->count() > 1)
+                @if($product->images->count() > 1 || $primaryImage?->product_variant_id)
 
                 <div class="product-thumbnails">
 
@@ -118,6 +119,9 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
 
                     <button
                         type="button"
+                        @if($product->images->count() === 1) hidden @endif
+                        data-gallery-option="{{ $image->product_variant_id }}"
+                        data-primary="{{ (int) $image->is_primary }}"
                         class="product-thumbnail
                                     {{ $loop->first ? 'active' : '' }}"
                         data-image="{{ asset(
@@ -254,25 +258,28 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
 
                         <div class="product-option">
 
-                            <label>
-                                Choose option
-                            </label>
-
-                            <div class="variant-options">
-
+                            <div class="variant-options" role="group" aria-label="Product variants">
                                 @foreach($product->variants as $variant)
 
-                                <label class="variant-option">
+                                <label class="variant-option" title="{{ $variant->name }}">
 
                                     <input
                                         type="radio"
                                         name="variant_id"
+                                        aria-label="{{ $variant->name }}"
                                         value="{{ $variant->id }}"
-                                        data-name="{{ $variant->name }}" @unless($product->price_on_request) data-price="{{ $variant->sale_price ?? $variant->price ?? $product->current_price }}" @endunless @disabled(!$variant->stock_quantity) @checked($variant->id===$product->variants->firstWhere('stock_quantity','>',0)?->id)>
+                                        data-name="{{ $variant->name }}" @unless($product->price_on_request) data-price="{{ $variant->sale_price ?? $variant->price ?? $product->current_price }}" @endunless @disabled(!config('services.quote_only') && !$variant->stock_quantity) @checked(config('services.quote_only') ? request()->integer('colour') === $variant->id : $variant->id===$product->variants->firstWhere('stock_quantity','>',0)?->id)>
 
-                                    <span>
-
-                                        {{ $variant->name }}
+                                    <span @class(['colour-only' => $variant->colour && $product->price_on_request])>
+                                        @if($variant->colour)
+                                            <i class="option-swatch" aria-hidden="true" style="background-color: {{ $variant->colour }}"></i>
+                                        @endif
+                                        @if(!$variant->colour || !$product->price_on_request)
+                                            {{ $variant->name }}
+                                        @endif
+                                        @if(!config('services.quote_only') && !$variant->stock_quantity)
+                                            <small>Out of stock</small>
+                                        @endif
 
                                         @if(!$product->price_on_request && ($variant->sale_price || $variant->price))
 
@@ -341,7 +348,7 @@ if($product->display_image){ $schema['image']=asset('storage/'.$product->display
                             <button
                                 type="submit"
                                 class="btn btn-primary product-cart-button"
-                                @disabled(! $product->enquiry_only && ! $product->in_stock)>
+                                @disabled(! $product->price_on_request && ! $product->in_stock)>
 
                                 <i data-lucide="shopping-bag"></i>
 

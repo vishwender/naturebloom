@@ -94,4 +94,47 @@ class AdminProductUploadTest extends TestCase
         $this->assertSame($first->hashName('products'), $product->primaryImage->image);
         $disk->assertExists($third->hashName('products'));
     }
+
+    public function test_colour_photos_stay_with_their_option_across_edits(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $fields = ['category_id' => Category::factory()->create()->id, 'name' => 'Rose', 'price' => 100, 'status' => 1];
+        $red = ['name' => 'Red', 'colour' => '#cc0022', 'stock_quantity' => 3, 'price' => 125];
+        $pink = ['name' => 'Pink', 'colour' => '#ffaaee', 'stock_quantity' => 2];
+        $response = $this->postJson(route('admin.products.store'), $fields + ['variants' => [0 => $red, 2 => $pink]])->assertCreated();
+        $product = Product::sole();
+        $id = $response->json('variantIds.0');
+        $pinkId = $response->json('variantIds.2');
+        $this->assertNotNull($id);
+        foreach (['front.jpg', 'side.jpg'] as $name) {
+            $this->postJson($response->json('upload'), ['variant_id' => $id, 'images' => [UploadedFile::fake()->image($name)]])->assertCreated();
+        }
+        $this->get(route('admin.products.edit', $product))->assertOk()->assertSee('#cc0022')
+            ->assertDontSee('stock_quantity')->assertDontSeeText('Track inventory');
+        $this->put(route('admin.products.update', $product), $fields + ['variants' => [
+            ['id' => $pinkId, 'images' => [UploadedFile::fake()->image('pink.jpg')]] + $pink,
+            ['id' => $id, 'name' => 'Ruby'] + $red,
+        ]])->assertSessionHasNoErrors();
+        $this->assertSame('Ruby', $product->variants()->findOrFail($id)->name);
+        $this->assertSame(2, $product->images()->where('product_variant_id', $id)->count());
+        $this->assertSame(1, $product->images()->where('product_variant_id', $pinkId)->count());
+        $this->get(route('products.show', $product->slug))->assertOk()->assertSee('#cc0022')->assertSee('data-gallery-option="'.$pinkId.'"', false);
+        $this->put(route('admin.products.update', $product), $fields + ['variants' => [['id' => $pinkId] + $pink]])->assertSessionHasNoErrors();
+        $this->assertSame(2, $product->images()->whereNull('product_variant_id')->count());
+    }
+
+    public function test_colour_and_upload_must_be_valid_for_the_product(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $product = Product::factory()->create();
+        $other = Product::factory()->create()->variants()->create(['name' => 'White']);
+        $this->postJson(route('admin.products.images.store', $product), [
+            'variant_id' => $other->id, 'images' => [UploadedFile::fake()->image('white.jpg')],
+        ])->assertJsonValidationErrors('variant_id');
+        $this->putJson(route('admin.products.update', $product), [
+            'category_id' => $product->category_id, 'name' => 'Rose', 'price' => 100,
+            'variants' => [['name' => 'Red', 'id' => $other->id, 'colour' => 'bad', 'images' => [UploadedFile::fake()->create('bad.txt')]]],
+        ])->assertJsonValidationErrors(['variants.0.id', 'variants.0.colour', 'variants.0.images.0']);
+    }
 }

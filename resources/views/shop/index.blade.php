@@ -47,7 +47,9 @@
                     @endforeach
                 </select>
             </label>
-            <label class="nb-stock"><input type="checkbox" name="available" value="1" @checked(request('available'))> In stock only</label>
+            @unless(config('services.quote_only'))
+                <label class="nb-stock"><input type="checkbox" name="available" value="1" @checked(request('available'))> In stock only</label>
+            @endunless
             <div class="nb-filter-actions">
                 <button class="btn btn-primary">Apply filters</button>
                 <a href="{{ route('shop.index') }}">Clear all</a>

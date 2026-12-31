@@ -88,7 +88,7 @@ class ShopController extends Controller
                 $products->whereRaw("coalesce(sale_price,price) $operator cast(? as decimal(12,2))", [$filters[$key]]);
             }
         }
-        if ($request->boolean('available')) {
+        if (! config('services.quote_only') && $request->boolean('available')) {
             $products->where(fn ($query) => $query->whereHas('variants', fn ($variants) => $active($variants)->where('stock_quantity', '>', 0))
                 ->orWhere(fn ($base) => $base->whereDoesntHave('variants', $active)->where(fn ($stock) => $stock->where('manage_stock', false)->orWhere('stock_quantity', '>', 0))));
         }

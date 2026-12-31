@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -77,16 +78,17 @@ class ProductController extends Controller
     {
         $data = $this->validateProduct($request);
 
-        $product = DB::transaction(function () use ($request, $data): Product {
+        [$product, $variantIds] = DB::transaction(function () use ($request, $data): array {
             $product = Product::create($this->prepareProductData($request, $data));
-            $this->storeVariants($request, $product);
-            $this->storeImages($request, $product);
+            $variantIds = $this->syncVariants($product, $data['variants'] ?? []);
+            $this->storeImages($request, $product, $variantIds);
 
-            return $product;
+            return [$product, $variantIds];
         });
 
         if ($request->expectsJson()) {
             return response()->json([
+                'variantIds' => $variantIds,
                 'upload' => route('admin.products.images.store', $product),
                 'edit' => route('admin.products.edit', $product),
                 'index' => route('admin.products.index'),
@@ -104,12 +106,13 @@ class ProductController extends Controller
     public function uploadPhoto(Request $request, Product $product): JsonResponse
     {
         $request->validate([
+            'variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $product->id)],
             'images' => ['required', 'array', 'size:1'],
             'images.*' => ['required', 'image', 'max:5120'],
         ], self::PHOTO_MESSAGES);
 
         DB::transaction(function () use ($request, $product): void {
-            $this->storeImages($request, Product::lockForUpdate()->findOrFail($product->id));
+            $this->storeImages($request, Product::lockForUpdate()->findOrFail($product->id), uploadVariantId: $request->integer('variant_id') ?: null);
         });
 
         return response()->json(['saved' => true], 201);
@@ -144,36 +147,11 @@ class ProductController extends Controller
                 $product
             );
 
-        DB::transaction(
-            function () use (
-                $request,
-                $product,
-                $data
-            ) {
-
-                $data =
-                    $this->prepareProductData(
-                        $request,
-                        $data
-                    );
-
-                $product->update($data);
-
-                $this->storeImages(
-                    $request,
-                    $product
-                );
-
-                $product
-                    ->variants()
-                    ->delete();
-
-                $this->storeVariants(
-                    $request,
-                    $product
-                );
-            }
-        );
+        DB::transaction(function () use ($request, $product, $data): void {
+            $product->update($this->prepareProductData($request, $data));
+            $variantIds = $this->syncVariants($product, $data['variants'] ?? []);
+            $this->storeImages($request, $product, $variantIds);
+        });
 
         return redirect()
             ->route('admin.products.index')
@@ -299,8 +277,15 @@ class ProductController extends Controller
                 'max:5120',
             ],
 
+            'variants' => ['sometimes', 'array'],
+            'variants.*' => ['array:id,name,price,stock_quantity,colour,images'],
+            'variants.*.id' => ['nullable', 'integer', 'distinct', Rule::exists('product_variants', 'id')->where('product_id', $product?->id)],
+            'variants.*.colour' => ['nullable', 'string', 'regex:/^#[a-fA-F0-9]{6}$/'],
+            'variants.*.images' => ['sometimes', 'array'],
+            'variants.*.images.*' => ['required', 'image', 'max:5120'],
             'variants.*.name' => [
-                'nullable',
+                'required',
+                'distinct:ignore_case',
                 'string',
                 'max:255',
             ],
@@ -345,10 +330,11 @@ class ProductController extends Controller
                 $data['name']
             );
 
-        $data['manage_stock'] =
-            $request->boolean(
-                'manage_stock'
-            );
+        if (config('services.quote_only')) {
+            unset($data['stock_quantity']);
+        } else {
+            $data['manage_stock'] = $request->boolean('manage_stock');
+        }
 
         $data['featured'] =
             $request->boolean(
@@ -392,10 +378,19 @@ class ProductController extends Controller
 
     private function storeImages(
         Request $request,
-        Product $product
+        Product $product,
+        array $variantIds = [],
+        ?int $uploadVariantId = null
     ): void {
-
-        $photos = array_values($request->file('images', []));
+        $photos = [];
+        foreach ($request->file('images', []) as $index => $file) {
+            $photos["images.{$index}"] = [$file, $uploadVariantId];
+        }
+        foreach ($variantIds as $key => $id) {
+            foreach ($request->file("variants.{$key}.images", []) as $index => $file) {
+                $photos["variants.{$key}.images.{$index}"] = [$file, $id];
+            }
+        }
         if ($photos === []) {
             return;
         }
@@ -420,19 +415,20 @@ class ProductController extends Controller
         $storedPaths = [];
 
         try {
-            foreach ($photos as $index => $photo) {
+            foreach ($photos as $field => [$photo, $variantId]) {
                 $path = $photo->store('products', 'public');
 
                 if ($path === false) {
                     throw ValidationException::withMessages([
-                        "images.{$index}" => 'The server could not save the photo. Check available storage and write permissions, then select the photos again.',
+                        $field => 'The server could not save the photo. Check available storage and write permissions, then select the photos again.',
                     ]);
                 }
 
                 $storedPaths[] = $path;
                 $product->images()->create([
                     'image' => $path,
-                    'is_primary' => ! $hasPrimary && $index === 0,
+                    'product_variant_id' => $variantId,
+                    'is_primary' => ! $hasPrimary && count($storedPaths) === 1,
                     'sort_order' => ++$sortOrder,
                 ]);
             }
@@ -445,40 +441,36 @@ class ProductController extends Controller
         }
     }
 
-    private function storeVariants(
-        Request $request,
-        Product $product
-    ): void {
+    /** @return array<int, int> */
+    private function syncVariants(Product $product, array $rows): array
+    {
+        $existing = $product->variants()->lockForUpdate()->get()->keyBy('id');
+        $ids = [];
+        foreach ($rows as $index => $row) {
+            $variant = isset($row['id'])
+                ? $existing->get($row['id'])
+                : $product->variants()->make(['status' => true]);
 
-        foreach (
-            $request->input(
-                'variants',
-                []
-            ) as $variant
-        ) {
-
-            if (
-                empty($variant['name'])
-            ) {
-                continue;
+            if (! $variant) {
+                throw ValidationException::withMessages(["variants.{$index}.id" => 'This option is no longer available. Reload the product.']);
             }
 
-            $product
-                ->variants()
-                ->create([
-
-                    'name' => $variant['name'],
-
-                    'price' => $variant['price']
-                        ?? null,
-
-                    'stock_quantity' => $variant['stock_quantity']
-                        ?? 0,
-
-                    'status' => true,
-
-                ]);
+            $variant->fill([
+                'name' => $row['name'],
+                'colour' => $row['colour'] ?? null,
+                'price' => $row['price'] ?? null,
+                'stock_quantity' => $row['stock_quantity'] ?? $variant->stock_quantity ?? 0,
+            ])->save();
+            $ids[$index] = $variant->id;
         }
+
+        $removed = array_diff($existing->modelKeys(), $ids);
+        if ($removed !== []) {
+            $product->images()->whereIn('product_variant_id', $removed)->update(['product_variant_id' => null]);
+            $product->variants()->whereKey($removed)->delete();
+        }
+
+        return $ids;
     }
 
     public function setPrimaryImage(

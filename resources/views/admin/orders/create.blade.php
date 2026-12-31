@@ -55,11 +55,12 @@
                         <select required name="items[{{ $index }}][product]">
                             <option value="">Choose product</option>
                             @foreach($products as $product)
-                                @forelse($product->variants as $variant)
-                                    <option value="{{ $product->id }}:{{ $variant->id }}" @selected(($item['product']??'')===$product->id.':'.$variant->id)>{{ $product->name }} · {{ $variant->name }}@if(($variant->sale_price ?? $variant->price ?? $product->current_price) > 0) (₹{{ $variant->sale_price ?? $variant->price ?? $product->current_price }})@endif</option>
-                                @empty
+                                @if(config('services.quote_only') || $product->variants->isEmpty())
                                     <option value="{{ $product->id }}:0" @selected(($item['product']??'')===$product->id.':0')>{{ $product->name }}@if($product->current_price > 0) (₹{{ $product->current_price }})@endif</option>
-                                @endforelse
+                                @endif
+                                @foreach($product->variants as $variant)
+                                    <option value="{{ $product->id }}:{{ $variant->id }}" @selected(($item['product']??'')===$product->id.':'.$variant->id)>{{ $product->name }} · {{ $variant->name }}@if(($variant->sale_price ?? $variant->price ?? $product->current_price) > 0) (₹{{ $variant->sale_price ?? $variant->price ?? $product->current_price }})@endif</option>
+                                @endforeach
                             @endforeach
                         </select>
                     </label>

@@ -68,11 +68,13 @@
                         <strong>{{ $value }}</strong>
                     </a>
                 @endforeach
-                <div class="dashboard-stock">
-                    <strong><i data-lucide="triangle-alert" aria-hidden="true"></i> Low or out of stock ({{ $lowStockCount }})</strong>
-                    <a href="{{ route('admin.products.index', ['stock' => 'low']) }}">Low stock</a>
-                    <a href="{{ route('admin.products.index', ['stock' => 'out']) }}">Out of stock</a>
-                </div>
+                @unless(config('services.quote_only'))
+                    <div class="dashboard-stock">
+                        <strong><i data-lucide="triangle-alert" aria-hidden="true"></i> Low or out of stock ({{ $lowStockCount }})</strong>
+                        <a href="{{ route('admin.products.index', ['stock' => 'low']) }}">Low stock</a>
+                        <a href="{{ route('admin.products.index', ['stock' => 'out']) }}">Out of stock</a>
+                    </div>
+                @endunless
             </section>
         </div>
     </div>

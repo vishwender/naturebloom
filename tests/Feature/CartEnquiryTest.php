@@ -14,6 +14,27 @@ class CartEnquiryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_enquiries_allow_both_a_product_and_a_colour_without_stock(): void
+    {
+        $product = Product::factory()->create(['name' => 'Rose', 'stock_quantity' => 0, 'manage_stock' => true]);
+        $red = $product->variants()->create(['name' => 'Red', 'colour' => '#cc0000', 'stock_quantity' => 0, 'status' => true]);
+        $product->images()->create(['image' => 'rose.jpg', 'is_primary' => true]);
+        $product->images()->create(['image' => 'red.jpg', 'product_variant_id' => $red->id]);
+
+        $this->get('/shop?available=1')->assertOk()->assertSeeText('Rose')->assertDontSeeText('In stock only')
+            ->assertDontSeeText('Choose option')->assertSee('?colour='.$red->id);
+        $this->get(route('products.show', $product->slug))->assertOk()->assertDontSeeText('No preference')->assertDontSeeText('Choose option')
+            ->assertSee('aria-label="Red"', false)->assertSee('#cc0000')->assertDontSeeText('Out of stock')->assertSee('rose.jpg')->assertSee('red.jpg');
+        foreach ([null, $red->id] as $id) {
+            $this->post(route('cart.store'), ['product_id' => $product->id, 'quantity' => 1, 'variant_id' => $id])->assertSessionHasNoErrors();
+            $this->patch(route('cart.update', $product->id.':'.($id ?? 0)), ['quantity' => 3])->assertSessionHasNoErrors();
+        }
+        $this->assertCount(2, session('cart'));
+        $this->assertSame('red.jpg', session('cart')[$product->id.':'.$red->id]['image']);
+        $this->post(route('cart.enquire'), ['submission_id' => (string) Str::uuid()])->assertSessionHasNoErrors();
+        $this->assertCount(2, CartEnquiry::sole()->items);
+    }
+
     public function test_guest_cart_is_saved_once_before_opening_whatsapp(): void
     {
         $product = Product::factory()->create(['name' => 'Jasmine', 'stock_quantity' => 8]);
@@ -84,7 +105,7 @@ class CartEnquiryTest extends TestCase
         $this->post(route('admin.enquiries.order', $enquiry), $data)->assertSessionHasErrors('enquiry');
         $this->patch(route('admin.enquiries.update', $enquiry), ['status' => 'cancelled'])->assertSessionHasErrors('status');
         $this->assertSame('confirmed', $enquiry->refresh()->status);
-        $this->assertSame(2, $variant->refresh()->stock_quantity);
+        $this->assertSame(5, $variant->refresh()->stock_quantity);
         $this->assertDatabaseCount('orders', 1);
     }
 }

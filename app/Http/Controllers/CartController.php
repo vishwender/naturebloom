@@ -86,7 +86,7 @@ class CartController extends Controller
                 $data['product_id']
             );
 
-        if (empty($data['variant_id']) && $product->variants->where('status', true)->isNotEmpty()) {
+        if (! config('services.quote_only') && empty($data['variant_id']) && $product->variants->where('status', true)->isNotEmpty()) {
             return back()->withErrors(['cart' => 'Choose a product option first.']);
         }
         $variant = null;
@@ -115,7 +115,7 @@ class CartController extends Controller
         }
 
         $stock = $variant ?? ($product->manage_stock ? $product : null);
-        if (! $product->enquiry_only && $stock && $stock->stock_quantity < $quantity) {
+        if (! $product->price_on_request && $stock && $stock->stock_quantity < $quantity) {
             return back()->withErrors(['cart' => 'Requested quantity is not available.']);
         }
 
@@ -128,7 +128,8 @@ class CartController extends Controller
             'slug' => $product->slug,
             'price' => $product->price_on_request ? null : (float) $price,
             'quantity' => $quantity,
-            'image' => $product->primaryImage?->image,
+            'image' => ($variant ? $product->images()->where('product_variant_id', $variant->id)->value('image') : null)
+                ?? $product->primaryImage?->image,
         ];
 
         session()->put(
@@ -187,7 +188,7 @@ class CartController extends Controller
                     );
 
             if (
-                $variant->stock_quantity <
+                ! $product->price_on_request && $variant->stock_quantity <
                 $data['quantity']
             ) {
 
@@ -196,7 +197,7 @@ class CartController extends Controller
                 ]);
             }
         } elseif (
-            ! $product->enquiry_only && $product->manage_stock
+            ! $product->price_on_request && $product->manage_stock
             && $product->stock_quantity <
             $data['quantity']
         ) {

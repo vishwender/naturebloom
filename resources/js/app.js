@@ -41,8 +41,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const template = document.getElementById('photo-preview');
         const empty = document.getElementById('empty-product-images');
 
-        photos.addEventListener('change', () => {
-            const files = Array.from(photos.files);
+        const validatePhotos = () => {
+            const files = [...photos.form.querySelectorAll('input[type=file]')].flatMap(input => [...input.files]);
             const oversized = files.find(file => file.size > fileLimit);
             let message = '';
 
@@ -56,12 +56,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             previews.querySelectorAll('img').forEach(image => URL.revokeObjectURL(image.src));
             previews.replaceChildren();
-            previews.hidden = !files.length;
+            previews.hidden = !photos.files.length;
             if (empty) {
                 empty.hidden = files.length > 0;
             }
 
-            for (const file of files) {
+            for (const file of photos.files) {
                 const preview = template.content.firstElementChild.cloneNode(true);
                 const image = preview.querySelector('img');
                 image.alt = file.name;
@@ -76,6 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
             photos.setAttribute('aria-invalid', String(Boolean(message)));
             error.textContent = message;
             error.hidden = !message;
+        };
+        photos.form.addEventListener('change', event => {
+            if (event.target.type === 'file') validatePhotos();
         });
     }
 
@@ -87,14 +90,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const files = Array.from(photos.files);
+            const inputs = [photos, ...createProduct.querySelectorAll('[data-option]')];
+            const files = inputs.flatMap(input => [...input.files].map(file => ({ file, option: input.dataset.option })));
             if (!files.length) {
                 return;
             }
 
             event.preventDefault();
             const data = new FormData(createProduct);
-            data.delete('images[]');
+            inputs.forEach(input => data.delete(input.name));
             const progress = createProduct.querySelector('[data-save-progress]');
             const error = createProduct.querySelector('[data-save-error]');
             const controls = Array.from(createProduct.elements).filter(control => !control.disabled);
@@ -108,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 product = await saveProductRequest(createProduct.action, data);
-                for (const [index, file] of files.entries()) {
+                for (const [index, { file, option }] of files.entries()) {
                     currentFile = file.name;
                     photoStatus = previews.children[index]?.querySelector('small');
                     if (photoStatus) {
@@ -118,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const body = new FormData();
                     body.append('_token', data.get('_token'));
                     body.append('images[]', file);
+                    if (option !== undefined) body.append('variant_id', product.variantIds[option]);
                     await saveProductRequest(product.upload, body);
                     if (photoStatus) {
                         photoStatus.textContent = 'Uploaded';
@@ -315,106 +320,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 
-    let index =
-        variantRows.querySelectorAll(
-            '.variant-admin-row'
-        ).length;
+    let index = variantRows.querySelectorAll('.variant-admin-row').length;
+    const template = document.getElementById('variant-template');
 
+    addVariantButton.addEventListener('click', () => {
+        variantRows.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(index++)));
+        createIcons({ icons: { Trash2 }, root: variantRows.lastElementChild });
+        variantRows.lastElementChild.querySelector('input[type=text]').focus();
+    });
 
-    addVariantButton.addEventListener(
-        'click',
-        () => {
+    function clearPreviews(row) {
+        const previews = row.querySelector('.variant-previews');
+        previews.querySelectorAll('img').forEach(image => URL.revokeObjectURL(image.src));
+        previews.replaceChildren();
+        return previews;
+    }
 
-            const row =
-                document.createElement('div');
-
-            row.className =
-                'variant-admin-row';
-
-
-            row.innerHTML = `
-
-                <div class="admin-field">
-
-                    <label>Name</label>
-
-                    <input
-                        type="text"
-                        name="variants[${index}][name]"
-                        placeholder="Example: Medium">
-
-                </div>
-
-
-                <div class="admin-field">
-
-                    <label>Price</label>
-
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        name="variants[${index}][price]">
-
-                </div>
-
-
-                <div class="admin-field">
-
-                    <label>Stock</label>
-
-                    <input
-                        type="number"
-                        min="0"
-                        value="0"
-                        name="variants[${index}][stock_quantity]">
-
-                </div>
-
-
-                <button
-                    type="button"
-                    class="remove-variant">
-
-                    ×
-
-                </button>
-
-            `;
-
-
-            variantRows.appendChild(row);
-
-            index++;
-
+    variantRows.addEventListener('change', event => {
+        const input = event.target;
+        if (input.matches('[data-use-colour]')) {
+            input.closest('.variant-gallery').querySelector('[type=color]').disabled = !input.checked;
         }
-    );
-
-
-    variantRows.addEventListener(
-        'click',
-        event => {
-
-            const removeButton =
-                event.target.closest(
-                    '.remove-variant'
-                );
-
-
-            if (!removeButton) {
-                return;
+        if (input.matches('[data-option]')) {
+            const previews = clearPreviews(input.closest('.variant-admin-row'));
+            for (const file of input.files) {
+                const image = document.createElement('img');
+                image.src = URL.createObjectURL(file);
+                image.alt = file.name;
+                previews.append(image);
             }
-
-
-            removeButton
-                .closest(
-                    '.variant-admin-row'
-                )
-                ?.remove();
-
         }
-    );
+    });
 
+    variantRows.addEventListener('click', event => {
+        const button = event.target.closest('.remove-variant');
+        if (!button) return;
+        const row = button.closest('.variant-admin-row');
+        clearPreviews(row);
+        row.remove();
+        document.getElementById('product-images').dispatchEvent(new Event('change', { bubbles: true }));
+    });
 });
 
 /*
@@ -787,7 +732,24 @@ if (lines) {
 }
 function refreshVariant() {
     const selected = document.querySelector('.product-cart-form [name=variant_id]:checked');
-    if (!selected?.dataset.price) return;
+    if (!selected) return;
+
+    const thumbnails = [...document.querySelectorAll('[data-gallery-option]')];
+    const matching = selected.value ? thumbnails.filter(item => item.dataset.galleryOption === selected.value) : [];
+    const shared = thumbnails.filter(item => !item.dataset.galleryOption);
+    const gallery = selected.value ? [...matching, ...shared] : thumbnails;
+    const missing = document.getElementById('missing-option-photo');
+    if (missing && thumbnails.length) {
+        missing.hidden = gallery.length > 0;
+        document.getElementById('mainProductImage').hidden = !gallery.length;
+    }
+    for (const thumbnail of thumbnails) {
+        thumbnail.hidden = !gallery.includes(thumbnail) || gallery.length === 1;
+    }
+    const first = matching.find(item => item.dataset.primary === '1') || matching[0] || gallery.find(item => item.dataset.primary === '1') || gallery[0];
+    first?.click();
+
+    if (!selected.dataset.price) return;
     const price = document.querySelector('.product-detail-price');
     price.querySelector('strong').textContent = '₹' + Number(selected.dataset.price).toLocaleString('en-IN');
     price.querySelector('span')?.remove();

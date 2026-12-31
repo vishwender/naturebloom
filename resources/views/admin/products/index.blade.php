@@ -14,7 +14,7 @@
         </h2>
 
         <p>
-            Manage nursery products, stock and pricing.
+            Manage nursery products and pricing.
         </p>
 
     </div>
@@ -40,12 +40,14 @@
             <option value="{{ $id }}" @selected(request('category_id') === (string) $id)>{{ $name }}</option>
         @endforeach
     </select>
-    <select name="stock" aria-label="Stock" class="admin-filter-select">
-        <option value="">All stock levels</option>
-        @foreach(['in' => 'In stock', 'low' => 'Low stock (1–5)', 'out' => 'Out of stock', 'untracked' => 'Not tracked'] as $value => $label)
-            <option value="{{ $value }}" @selected(request('stock') === $value)>{{ $label }}</option>
-        @endforeach
-    </select>
+    @unless(config('services.quote_only'))
+        <select name="stock" aria-label="Stock" class="admin-filter-select">
+            <option value="">All stock levels</option>
+            @foreach(['in' => 'In stock', 'low' => 'Low stock (1–5)', 'out' => 'Out of stock', 'untracked' => 'Not tracked'] as $value => $label)
+                <option value="{{ $value }}" @selected(request('stock') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    @endunless
 </x-admin.catalog-filters>
 
 <div class="admin-card">
@@ -60,7 +62,9 @@
                     <th>Product</th>
                     <th>Category</th>
                     <th>Price</th>
-                    <th>Stock</th>
+                    @unless(config('services.quote_only'))
+                        <th>Stock</th>
+                    @endunless
                     <th>Flags</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -153,31 +157,33 @@
                     </td>
 
 
-                    <td>
+                    @unless(config('services.quote_only'))
+                        <td>
 
-                        @if($product->manage_stock)
+                            @if($product->manage_stock)
 
-                        @if($product->stock_quantity <= 5)
+                            @if($product->stock_quantity <= 5)
 
-                            <span class="admin-badge warning">
-                            {{ $product->stock_quantity }}
-                            </span>
+                                <span class="admin-badge warning">
+                                {{ $product->stock_quantity }}
+                                </span>
 
-                            @else
+                                @else
 
-                            {{ $product->stock_quantity }}
+                                {{ $product->stock_quantity }}
 
-                            @endif
+                                @endif
 
-                            @else
+                                @else
 
-                            <span class="admin-badge neutral">
-                                Not tracked
-                            </span>
+                                <span class="admin-badge neutral">
+                                    Not tracked
+                                </span>
 
-                            @endif
+                                @endif
 
-                    </td>
+                        </td>
+                    @endunless
 
 
                     <td>
@@ -286,7 +292,7 @@
                 <tr>
 
                     <td
-                        colspan="7"
+                        colspan="{{ config('services.quote_only') ? 6 : 7 }}"
                         class="admin-empty-table">
 
                         No products found.

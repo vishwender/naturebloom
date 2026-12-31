@@ -9,6 +9,7 @@ use Database\Seeders\ExoticPlantSeeder;
 use Database\Seeders\FloweringPlantSeeder;
 use Database\Seeders\HerbPlantSeeder;
 use Database\Seeders\NurseryCatalogSeeder;
+use Database\Seeders\OutdoorPlantSeeder;
 use Database\Seeders\PerennialFloweringPlantSeeder;
 use Database\Seeders\StoreCategorySeeder;
 use Database\Seeders\SucculentPlantSeeder;
@@ -367,6 +368,43 @@ class NurseryCatalogTest extends TestCase
             ->assertSee($url.'&page=1')
             ->assertSee('rel="prev"', false)
             ->assertDontSee('rel="next"', false);
+    }
+
+    public function test_outdoor_import_merges_the_duplicate_and_preserves_colour_galleries(): void
+    {
+        $disk = Storage::fake('public');
+        $parent = Category::factory()->create(['slug' => 'outdoor-plants']);
+        $child = Category::factory()->for($parent, 'parent')->create(['slug' => 'outdoor-landscaping-plants']);
+        $gardenia = Product::factory()->for($child)->create(['name' => 'Gardenia', 'price' => 280]);
+        $this->seed(OutdoorPlantSeeder::class);
+        $this->seed(OutdoorPlantSeeder::class);
+
+        $this->assertModelMissing($child);
+        $this->assertSame($parent->id, $gardenia->refresh()->category_id);
+        $this->assertSame('280.00', $gardenia->price);
+        $this->get('/category/outdoor-landscaping-plants')->assertRedirect('/category/outdoor-plants');
+        $plants = $parent->products()->with(['images', 'variants'])->get()->keyBy('name');
+        $this->assertCount(15, $plants);
+        $this->assertDatabaseCount('product_images', 21);
+        $this->assertDatabaseCount('product_variants', 12);
+        foreach ($plants as $plant) {
+            $this->assertCount(1, $plant->images->where('is_primary', true));
+            foreach ($plant->images as $image) {
+                $disk->assertExists($image->image);
+            }
+        }
+        foreach ([
+            'Ixora' => ['Red', 'Yellow'], 'Bougainvillea' => ['Pink', 'White'],
+            'Allamanda' => ['Yellow', 'Purple'], 'Lagerstroemia' => ['Pink', 'White'],
+            'Tecoma' => ['Yellow', 'Orange'], 'Camellia' => ['Red', 'White'],
+        ] as $name => $colours) {
+            $plant = $plants[$name];
+            $this->assertEqualsCanonicalizing($colours, $plant->variants->pluck('name')->all());
+            foreach ($plant->variants as $variant) {
+                $this->assertNotNull($variant->colour);
+                $this->assertTrue($plant->images->contains('product_variant_id', $variant->id));
+            }
+        }
     }
 
     public function test_category_merge_keeps_existing_products_and_old_links(): void

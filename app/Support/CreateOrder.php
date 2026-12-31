@@ -22,16 +22,17 @@ class CreateOrder
                 $items = [];
                 $subtotal = 0;
                 $awaiting = $details['payment_method'] === 'whatsapp';
+                $enquiryOrder = config('services.quote_only') && $details['payment_method'] === 'manual';
                 $gateway = $details['payment_method'] === 'razorpay';
                 foreach ($cart as $line) {
                     $product = Product::where('status', true)->lockForUpdate()->find($line['product_id']);
                     $variants = $product?->variants()->where('status', true)->lockForUpdate()->get();
                     $variant = $variants?->firstWhere('id', $line['variant_id'] ?? null);
                     $quantity = (int) $line['quantity'];
-                    if (! $product || $quantity < 1 || (! $variant && (! empty($line['variant_id']) || $variants->isNotEmpty()))) {
+                    if (! $product || $quantity < 1 || (! $variant && (! empty($line['variant_id']) || (! $enquiryOrder && $variants->isNotEmpty())))) {
                         throw ValidationException::withMessages(['cart' => 'A product or option is unavailable. Please review your order.']);
                     }
-                    $stock = $variant ?? ($product->manage_stock ? $product : null);
+                    $stock = $enquiryOrder ? null : ($variant ?? ($product->manage_stock ? $product : null));
                     if ($stock && $stock->stock_quantity < $quantity) {
                         throw ValidationException::withMessages(['cart' => $product->name.' does not have enough stock.']);
                     }

@@ -7,6 +7,8 @@ old(
 $product
 ? $product->variants
 ->map(fn ($variant) => [
+'id' => $variant->id,
+'colour' => $variant->colour,
 'name' => $variant->name,
 'price' => $variant->price,
 'stock_quantity' => $variant->stock_quantity,
@@ -167,11 +169,11 @@ $product
         <div class="admin-card admin-card-spacing">
 
             <h3>
-                Pricing & Inventory
+                {{ config('services.quote_only') ? 'Pricing' : 'Pricing & Inventory' }}
             </h3>
 
 
-            <div class="admin-form-three">
+            <div class="{{ config('services.quote_only') ? 'admin-form-two' : 'admin-form-three' }}">
 
                 <div class="admin-field">
 
@@ -209,43 +211,47 @@ $product
                 </div>
 
 
-                <div class="admin-field">
+                @unless(config('services.quote_only'))
+                    <div class="admin-field">
 
-                    <label>
-                        Stock Quantity
-                    </label>
+                        <label>
+                            Stock Quantity
+                        </label>
 
-                    <input
-                        type="number"
-                        min="0"
-                        name="stock_quantity"
-                        value="{{ old(
-                    'stock_quantity',
-                    $product?->stock_quantity ?? 0
-                ) }}">
+                        <input
+                            type="number"
+                            min="0"
+                            name="stock_quantity"
+                            value="{{ old(
+                        'stock_quantity',
+                        $product?->stock_quantity ?? 0
+                    ) }}">
 
-                </div>
+                    </div>
+                @endunless
 
             </div>
 
 
-            <label class="admin-toggle-row">
+            @unless(config('services.quote_only'))
+                <label class="admin-toggle-row">
 
-                <input
-                    type="checkbox"
-                    name="manage_stock"
-                    value="1"
-                    @checked(
-                    old( 'manage_stock' ,
-                    $product?->manage_stock ?? true
-                )
-                )>
+                    <input
+                        type="checkbox"
+                        name="manage_stock"
+                        value="1"
+                        @checked(
+                        old( 'manage_stock' ,
+                        $product?->manage_stock ?? true
+                    )
+                    )>
 
-                <span>
-                    Track inventory
-                </span>
+                    <span>
+                        Track inventory
+                    </span>
 
-            </label>
+                </label>
+            @endunless
 
         </div>
 
@@ -444,99 +450,24 @@ $product
     PRODUCT VARIANTS
 ===================================================== --}}
 
-        <div class="admin-card admin-card-spacing">
-
+        <div class="admin-card admin-card-spacing variant-editor">
             <div class="admin-card-heading">
-
                 <div>
-
-                    <h3>
-                        Variants
-                    </h3>
-
-                    <p>
-                        Add sizes, pot sizes or other options.
-                    </p>
-
+                    <h3>Colours and variants</h3>
+                    <p>Add a variant for each colour or size. Upload photos for each option or use the shared product photos.</p>
                 </div>
-
-
-                <button
-                    type="button"
-                    id="addVariant"
-                    class="btn btn-light">
-
-                    <i data-lucide="plus"></i>
-
-                    Add Variant
-
+                <button type="button" id="addVariant" class="btn btn-primary">
+                    <i data-lucide="plus"></i> Add variant
                 </button>
-
             </div>
-
 
             <div id="variantRows">
 
-                @foreach($existingVariants as $index => $variant)
-
-                <div class="variant-admin-row">
-
-                    <div class="admin-field">
-
-                        <label>
-                            Name
-                        </label>
-
-                        <input
-                            type="text"
-                            name="variants[{{ $index }}][name]"
-                            value="{{ $variant['name'] ?? '' }}"
-                            placeholder="Example: Medium">
-
-                    </div>
-
-
-                    <div class="admin-field">
-
-                        <label>
-                            Price
-                        </label>
-
-                        <input
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            name="variants[{{ $index }}][price]"
-                            value="{{ $variant['price'] ?? '' }}">
-
-                    </div>
-
-
-                    <div class="admin-field">
-
-                        <label>
-                            Stock
-                        </label>
-
-                        <input
-                            type="number"
-                            min="0"
-                            name="variants[{{ $index }}][stock_quantity]"
-                            value="{{ $variant['stock_quantity'] ?? 0 }}">
-
-                    </div>
-
-
-                    <button
-                        type="button"
-                        class="remove-variant">
-
-                        <i data-lucide="trash-2"></i>
-
-                    </button>
-
-                </div>
-
+                <template id="variant-template">
+                    @include('admin.products._variant', ['index' => '__INDEX__', 'variant' => []])
+                </template>
+                @foreach(array_values($existingVariants) as $index => $variant)
+                    @include('admin.products._variant')
                 @endforeach
 
             </div>
@@ -566,7 +497,7 @@ $product
                     </h3>
 
                     <p>
-                        Upload and manage product photos.
+                        Add shared photos here. Removing an option keeps its photos in this gallery.
                     </p>
 
                 </div>
@@ -621,6 +552,7 @@ $product
                     </div>
 
 
+                    <strong>{{ $product->variants->firstWhere('id', $image->product_variant_id)?->name ?? 'Shared' }}</strong>
                     <div class="admin-image-actions">
 
                         @unless($image->is_primary)
