@@ -5,7 +5,7 @@ body:has(.nb-top) {
 }
 
 .nb-wrap {
-    width: min(92%,1400px);
+    width: min(92%,var(--container));
     margin: auto;
 }
 
@@ -18,10 +18,22 @@ body:has(.nb-top) {
     margin: 0;
 }
 
-.nb-home h2,.nb-hero h1,.nb-list h1 {
+.nb-home h2,.nb-hero h1,.nb-list h1,
+body:has(.nb-top) :is(.section-title,.cart-page-header h1,.product-detail-content h1,.order-success-card h1,.account-auth h1,.empty-cart h2) {
     font: 800 clamp(24px,2.15vw,34px)/1.08 var(--font-heading);
     color: var(--forest);
     letter-spacing: -.035em;
+}
+
+.nb-list h1,
+body:has(.nb-top) :is(.section-title,.cart-page-header h1,.product-detail-content h1,.order-success-card h1,.account-auth h1) {
+    font-size: clamp(28px,2.15vw,34px);
+}
+
+body:has(.nb-top) :is(.cart-summary-heading h2,.checkout-card h2,.about-story h2,.contact-layout h2,.cart-item h3) {
+    font: 800 22px/1.2 var(--font-heading);
+    color: var(--forest);
+    letter-spacing: -.02em;
 }
 
 .nb-bar,.nb-footer {

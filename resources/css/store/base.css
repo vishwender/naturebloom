@@ -36,7 +36,7 @@ textarea {
 
 .container {
     width: min(
-        calc(100% - 40px),
+        92%,
         var(--container)
     );
 
